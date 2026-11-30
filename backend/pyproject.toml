@@ -5,7 +5,7 @@ description = "Virtual Engineering Workbench — Backend"
 requires-python = ">=3.13"
 dependencies = [
     # --- CDK & infrastructure ---
-    "aws-cdk-lib~=2.260.0",
+    "aws-cdk-lib>=2.260,<2.279",
     "aws-cdk.aws-glue-alpha~=2.260.0a0",
     "aws-cdk.aws-lambda-python-alpha~=2.260.0a0",
     "aws-cdk.aws-pipes-alpha~=2.260.0a0",

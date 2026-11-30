@@ -6,7 +6,7 @@
 -r infra/constructs/eventbridge/eb_upsert_handler/requirements.in
 -r app/authorization/libraries/requirements.in
 -r app/usecase/libraries/requirements.in
-aws-cdk-lib ~= 2.260.0
+aws-cdk-lib >= 2.260,< 2.279
 aws-cdk.aws-lambda-python-alpha ~= 2.260.0a0
 aws-cdk.aws-pipes-alpha ~= 2.260.0a0
 aws-cdk.aws-pipes-sources-alpha ~= 2.260.0a0
