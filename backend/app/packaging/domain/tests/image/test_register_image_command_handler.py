@@ -431,6 +431,7 @@ def test_register_image_command_handler_should_register_image(
                 platform="Linux",
                 architecture="amd64",
                 integrations=["GitHub"],
+                rootVolumeSizeGb=8,
             )
         )
         message_bus_mock.publish.assert_any_call(

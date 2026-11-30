@@ -330,6 +330,7 @@ def handle(
             osVersion=command.osVersion.value,
             componentVersionDetails=command.componentVersionDetails,
             marketplaceMetadata=marketplace_metadata,
+            rootVolumeSizeGb=ami_desc.rootVolumeSizeGb,
             createDate=current_time,
         )
     )

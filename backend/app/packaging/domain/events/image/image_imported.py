@@ -19,5 +19,6 @@ class ImageImported(message_bus.Message):
     osVersion: Optional[str] = Field(None, title="osVersion")
     componentVersionDetails: list[dict] = Field(default_factory=list, title="componentVersionDetails")
     marketplaceMetadata: Optional[dict] = Field(None, title="marketplaceMetadata")
+    rootVolumeSizeGb: Optional[int] = Field(None, title="rootVolumeSizeGb")
     createDate: str = Field(..., title="createDate")
     model_config = ConfigDict(populate_by_name=True)

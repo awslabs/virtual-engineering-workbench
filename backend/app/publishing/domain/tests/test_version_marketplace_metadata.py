@@ -62,10 +62,10 @@ def test_create_and_update_version_copy_the_marketplace_license(
     amis_qry_srv.get_ami.return_value = _ami(image_source, metadata)
 
     created = create_version_command_handler._build_additional_attributes(
-        _command(), _workbench_product(), amis_qry_srv
+        _command(), _workbench_product(), amis_qry_srv, []
     )
     updated = getattr(update_version_command_handler, "__prepare_additional_attributes")(
-        _command(), _workbench_product(), amis_qry_srv
+        _command(), _workbench_product(), amis_qry_srv, []
     )
 
     for attrs in (created, updated):
@@ -97,7 +97,7 @@ def test_update_version_to_a_plain_ami_clears_the_old_marketplace_license():
     amis_qry_srv.get_ami.return_value = _ami(None, None)
 
     updated = getattr(update_version_command_handler, "__prepare_additional_attributes")(
-        _command(), _workbench_product(), amis_qry_srv
+        _command(), _workbench_product(), amis_qry_srv, []
     )
 
     assertpy.assert_that(updated).contains_entry({"imageSource": None}, {"marketplaceMetadata": None})

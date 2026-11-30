@@ -25,12 +25,14 @@ def _build_additional_attributes(
     command: create_version_command.CreateVersionCommand,
     product_entity: product.Product,
     amis_qry_srv: amis_query_service.AMIsQueryService,
+    parameters: list[version.VersionParameter] | None,
 ) -> dict:
     if product_entity.productType == product.ProductType.Container:
         return {"imageTag": command.imageTag.value, "imageDigest": command.imageDigest.value}
     ami = amis_qry_srv.get_ami(command.amiId.value)
     if not ami:
         raise domain_exception.DomainException(f"AMI {command.amiId.value} not found")
+    ami.check_volume_size(parameters)
     attrs = {
         "originalAmiId": command.amiId.value,
         "componentVersionDetails": ami.componentVersionDetails,
@@ -164,7 +166,7 @@ def handle(
     template_path = f"{command.productId.value}/{version_id}/{template_file_name}"
     file_service.put_template(template_path=template_path, content=command.versionTemplateDefinition.value.encode())
 
-    additional_attributes = _build_additional_attributes(command, product_entity, amis_qry_srv)
+    additional_attributes = _build_additional_attributes(command, product_entity, amis_qry_srv, parameters)
 
     for portf in fetched_dev_portfolios:
         current_time = datetime.now(timezone.utc).isoformat()

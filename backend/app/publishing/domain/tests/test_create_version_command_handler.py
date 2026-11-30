@@ -622,3 +622,53 @@ def test_handle_should_raise_exception_when_rc_version_limit_reached(
     assertpy.assert_that(str(e.value)).is_equal_to(
         "You have reached the maximum number of active RC versions for this product."
     )
+
+
+def test_handle_should_refuse_a_volume_size_below_the_ami_root_volume(
+    portfolio_query_service_mock,
+    version_query_service_mock,
+    stack_service_mock,
+    amis_query_service_mock,
+    get_test_ami,
+    file_service_mock,
+    template_service_mock,
+    mock_unit_of_work,
+    get_product,
+    message_bus_mock,
+    mock_command,
+    mock_products_repo,
+    mock_version_repo,
+):
+    # ARRANGE
+    mock_products_repo.get.return_value = get_product()
+    param_service_mock = mock.create_autospec(spec=parameter_service.ParameterService)
+    param_service_mock.get_parameter_value.return_value = 10
+    version_query_service_mock.get_latest_version_name_and_id.return_value = ("1.0.0-rc.1", "vers-1234")
+    version_query_service_mock.get_distinct_number_of_versions.return_value = 1
+    stack_service_mock.validate_template.return_value = (
+        True,
+        [version.VersionParameter(parameterKey="VolumeSize", defaultValue="50")],
+        None,
+    )
+    amis_query_service_mock.get_ami.return_value = get_test_ami().model_copy(update={"rootVolumeSizeGb": 100})
+
+    # ACT & ASSERT
+    with pytest.raises(domain_exception.DomainException) as e:
+        create_version_command_handler.handle(
+            command=mock_command(),
+            uow=mock_unit_of_work,
+            message_bus=message_bus_mock,
+            portf_qry_srv=portfolio_query_service_mock,
+            version_qry_srv=version_query_service_mock,
+            param_service=param_service_mock,
+            product_version_limit_param_name="workbench_version_limit",
+            product_rc_version_limit_param_name="workbench_rc_version_limit",
+            stack_srv=stack_service_mock,
+            amis_qry_srv=amis_query_service_mock,
+            file_service=file_service_mock,
+            template_query_service=template_service_mock,
+        )
+
+    assertpy.assert_that(str(e.value)).contains("offers 50 GB", "needs at least 100 GB")
+    mock_version_repo.add.assert_not_called()
+    message_bus_mock.publish.assert_not_called()
