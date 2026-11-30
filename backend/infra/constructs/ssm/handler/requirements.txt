@@ -15,12 +15,12 @@ aws-encryption-sdk==4.0.6 \
 aws-lambda-powertools==3.27.0 \
     --hash=sha256:3bd3c3bcd12ddd2d01b9ff2389c2b049bb0e182de017437500e175a4fa72cf5c \
     --hash=sha256:544dc90603f1dc98ec6f75c85b4b4b6b893a6c30af4a86ed1b8e08ec3c3be433
-    # via -r infra/constructs/ssm/handler/requirements.in
-aws-xray-sdk==2.15.0 \
-    --hash=sha256:422d62ad7d52e373eebb90b642eb1bb24657afe03b22a8df4a8b2e5108e278a3 \
-    --hash=sha256:794381b96e835314345068ae1dd3b9120bd8b4e21295066c37e8814dbb341365
+    # via -r requirements.in
+aws-xray-sdk==2.16.0 \
+    --hash=sha256:4eb02acb861b83edd8b83603194ed549aaa929106be3f1d57d459983f5107d79 \
+    --hash=sha256:d2ae9400654369cbce65f6402276b211afd8fd0931e208e6199a20dc1e01a5da
     # via
-    #   -r infra/constructs/ssm/handler/requirements.in
+    #   -r requirements.in
     #   aws-lambda-powertools
 boto3==1.43.64 \
     --hash=sha256:2b555e63ece57cffb1ab1666fa6c23a0957e61f9d19ea8424d6c884124c3fd98 \
@@ -182,9 +182,7 @@ cryptography==50.0.0 \
     --hash=sha256:f59e38625469987d7ef6d495323c55e7db6c212eaf6112267e0d3b565a2e9c9f \
     --hash=sha256:f89831ef99dd7dd169ab06d63a831adb9e20a87aac6d380266bbda5823349169 \
     --hash=sha256:fd9192b7b70c573d7f214eb1ae35e00d359f6f5e4b27c7e21e30de1fc6204645
-    # via
-    #   --override (workspace)
-    #   aws-encryption-sdk
+    # via aws-encryption-sdk
 fastjsonschema==2.22.1 \
     --hash=sha256:0b83d1ce8d7845b959dcb20e1a5c3c8883b6541d9c52ab02cce5166b75ec805f \
     --hash=sha256:cf377ff5c9a6f4f3125fb35f75a2c5767bd824ffbcf62c209a93cd48d1453999
@@ -203,7 +201,7 @@ jsonpath-ng==1.8.0 \
 mypy-boto3-ram==1.43.0 \
     --hash=sha256:ec8455cde0e650cecb71e461cf8dbd47c44a78124441f559f7a1481d099f8784 \
     --hash=sha256:ec9eec8c008b921fbaeb9e366b2621c3f4a46a9f25fbc5a1d0645cc71fd4da97
-    # via -r infra/constructs/ssm/handler/requirements.in
+    # via -r requirements.in
 pycparser==3.0 \
     --hash=sha256:600f49d217304a5902ac3c37e1281c9fe94e4d0489de643a9504c5cdfdfc6b29 \
     --hash=sha256:b727414169a36b7d524c1c3e31839a521725078d7b2ff038656844266160a992
@@ -373,9 +371,7 @@ typing-inspection==0.4.2 \
 urllib3==2.8.0 \
     --hash=sha256:0cf3cae568d36aa9576b28dfb35f11328f1cb974ca7647d9475ebb86c75ac6e3 \
     --hash=sha256:63bf2ead4c879426ebf22ef2a781eeb4aa3b4ae798a0435506f8687fd5bb9b63
-    # via
-    #   --override (workspace)
-    #   botocore
+    # via botocore
 wrapt==2.3.0 \
     --hash=sha256:0a45ffae742ce91a16e11cb6c7cd71e7f9994f3cbd283b962ab093f5c6dcf525 \
     --hash=sha256:0bb2797048db0956348cb3058c33bc4184614f13231389cfbccc16a5d32780a7 \

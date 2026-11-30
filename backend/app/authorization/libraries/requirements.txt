@@ -15,10 +15,10 @@ aws-encryption-sdk==4.0.6 \
 aws-lambda-powertools==3.27.0 \
     --hash=sha256:3bd3c3bcd12ddd2d01b9ff2389c2b049bb0e182de017437500e175a4fa72cf5c \
     --hash=sha256:544dc90603f1dc98ec6f75c85b4b4b6b893a6c30af4a86ed1b8e08ec3c3be433
-    # via -r app/authorization/libraries/requirements.in
-aws-xray-sdk==2.15.0 \
-    --hash=sha256:422d62ad7d52e373eebb90b642eb1bb24657afe03b22a8df4a8b2e5108e278a3 \
-    --hash=sha256:794381b96e835314345068ae1dd3b9120bd8b4e21295066c37e8814dbb341365
+    # via -r requirements.in
+aws-xray-sdk==2.16.0 \
+    --hash=sha256:4eb02acb861b83edd8b83603194ed549aaa929106be3f1d57d459983f5107d79 \
+    --hash=sha256:d2ae9400654369cbce65f6402276b211afd8fd0931e208e6199a20dc1e01a5da
     # via aws-lambda-powertools
 boto3==1.43.64 \
     --hash=sha256:2b555e63ece57cffb1ab1666fa6c23a0957e61f9d19ea8424d6c884124c3fd98 \
@@ -280,7 +280,6 @@ cryptography==50.0.0 \
     --hash=sha256:f89831ef99dd7dd169ab06d63a831adb9e20a87aac6d380266bbda5823349169 \
     --hash=sha256:fd9192b7b70c573d7f214eb1ae35e00d359f6f5e4b27c7e21e30de1fc6204645
     # via
-    #   --override (workspace)
     #   aws-encryption-sdk
     #   pyjwt
 fastjsonschema==2.22.1 \
@@ -305,11 +304,11 @@ jsonpath-ng==1.8.0 \
 mypy-boto3-dynamodb==1.43.64 \
     --hash=sha256:74f59f05544e7682bd2ee284fea9dc859d6ca5984f60f80c0ac54aa744115ead \
     --hash=sha256:8597ddd7d5f92cf00e7aa0875993e5cf09988f017eef41b94d47c08e7675b5d0
-    # via -r app/authorization/libraries/requirements.in
+    # via -r requirements.in
 mypy-boto3-verifiedpermissions==1.43.13 \
     --hash=sha256:4e55f176dea68f4ebf06d15b91ccb683a68ab1123598ad8683c8033b32083df6 \
     --hash=sha256:4ed9dd62c2bb5386fd7f52d6b5769dc03dd2c913e4c77ba18d1206631c9b5b5b
-    # via -r app/authorization/libraries/requirements.in
+    # via -r requirements.in
 pycparser==3.0 \
     --hash=sha256:600f49d217304a5902ac3c37e1281c9fe94e4d0489de643a9504c5cdfdfc6b29 \
     --hash=sha256:b727414169a36b7d524c1c3e31839a521725078d7b2ff038656844266160a992
@@ -449,7 +448,7 @@ pydantic-settings==2.14.2 \
 pyjwt==2.15.1 \
     --hash=sha256:42d59d631f7768a1028a64c7ff581a9bf7519804daf91fc5b6c56e30eec5e193 \
     --hash=sha256:4f259e80cdfb6b3fc18a7de51fd1ef9ec79652f25019bae68975ca2468a34df8
-    # via -r app/authorization/libraries/requirements.in
+    # via -r requirements.in
 python-dateutil==2.9.0.post0 \
     --hash=sha256:37dd54208da7e1cd875388217d5e00ebd4179249f90fb72437e91a35459a0ad3 \
     --hash=sha256:a8b2bc7bffae282281c8140a97d3aa9c14da0b136dfe83f850eea9a5f7470427
@@ -461,7 +460,7 @@ python-dotenv==1.2.2 \
 requests==2.34.2 \
     --hash=sha256:2a0d60c172f83ac6ab31e4554906c0f3b3588d37b5cb939b1c061f4907e278e0 \
     --hash=sha256:f288924cae4e29463698d6d60bc6a4da69c89185ad1e0bcc4104f584e960b9ed
-    # via -r app/authorization/libraries/requirements.in
+    # via -r requirements.in
 s3transfer==0.19.2 \
     --hash=sha256:ba0309fd86be3c27dbf78cdd813c13c5e1df16e5874b99d2535ebbdfb9892993 \
     --hash=sha256:d8168eccca828cbb2cd573675333f3bddd254313a9c42494b84c76b539e8ba25
@@ -488,7 +487,6 @@ urllib3==2.8.0 \
     --hash=sha256:0cf3cae568d36aa9576b28dfb35f11328f1cb974ca7647d9475ebb86c75ac6e3 \
     --hash=sha256:63bf2ead4c879426ebf22ef2a781eeb4aa3b4ae798a0435506f8687fd5bb9b63
     # via
-    #   --override (workspace)
     #   botocore
     #   requests
 wrapt==2.3.0 \
