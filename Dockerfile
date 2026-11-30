@@ -1,6 +1,6 @@
 # checkov:skip=CKV_DOCKER_3: One-shot deployer run with `docker run --rm`, the repo bind-mounted at /app and the host Docker socket mounted (see README). A non-root user breaks writes to the bind mount and access to the socket, and adds no isolation: socket access is root-equivalent on the host.
 # Python must match the Lambda runtime (PYTHON_3_13); Dependabot only proposes digest/patch updates.
-FROM public.ecr.aws/docker/library/python:3.13-slim@sha256:d98cc29d3266e535dd9da1099688d9cb3ca4753813571e071763d17725460962
+FROM public.ecr.aws/docker/library/python:3.13-slim@sha256:168d3a5d10f2152f8e8d77b6843ac82c22a846cfefeef7afdf9aa630404e82a7
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
     curl unzip jq git build-essential rsync ca-certificates gnupg openssl \
