@@ -3,6 +3,7 @@ from freezegun import freeze_time
 
 from app.packaging.domain.command_handlers.recipe import complete_recipe_version_testing_command_handler
 from app.packaging.domain.model.recipe import recipe_version, recipe_version_test_execution
+from app.packaging.domain.model.shared import version_test_failure
 
 
 @pytest.fixture
@@ -40,17 +41,19 @@ def get_test_recipe_version_test_execution_with_specific_instance_id_and_test_co
 
 
 @pytest.mark.parametrize(
-    "instance_id, desired_command_status, desired_recipe_status",
+    "instance_id, desired_command_status, desired_recipe_status, desired_reason",
     (
         (
             ["i-01234567890abcdef"],
             [recipe_version_test_execution.RecipeVersionTestExecutionCommandStatus.Success],
             [recipe_version.RecipeVersionStatus.Validated],
+            None,
         ),
         (
             ["i-01234567890abcdef"],
             [recipe_version_test_execution.RecipeVersionTestExecutionCommandStatus.Failed],
             [recipe_version.RecipeVersionStatus.Failed],
+            version_test_failure.TEST_COMMANDS_FAILED,
         ),
     ),
 )
@@ -69,6 +72,7 @@ def test_handle_should_complete_recipe_version_testing(
     instance_id,
     desired_command_status,
     desired_recipe_status,
+    desired_reason,
 ):
     # ARRANGE
     instance_id = list(instance_id)[0]
@@ -101,6 +105,7 @@ def test_handle_should_complete_recipe_version_testing(
             recipeId=mock_recipe_object.recipeId, recipeVersionId=mock_recipe_version_object.recipeVersionId
         ),
         status=desired_recipe_status,
+        statusReason=desired_reason,
     )
     uow_mock.commit.assert_called()
 
@@ -122,10 +127,13 @@ def test_handle_should_fail_the_version_when_the_test_execution_is_missing(
     # ARRANGE
     recipe_query_service_mock.get_recipe.return_value = mock_recipe_object
     recipe_version_test_execution_query_service_mock.get_recipe_version_test_execution.return_value = None
+    command = complete_recipe_version_testing_command_mock.model_copy(
+        update={"error": {"Error": "DomainException", "Cause": '{"errorMessage": "No subnet with free IPs"}'}}
+    )
 
     # ACT
     result = complete_recipe_version_testing_command_handler.handle(
-        command=complete_recipe_version_testing_command_mock,
+        command=command,
         recipe_qry_srv=recipe_query_service_mock,
         recipe_version_test_execution_qry_srv=recipe_version_test_execution_query_service_mock,
         recipe_version_testing_srv=recipe_version_testing_service_mock,
@@ -140,5 +148,6 @@ def test_handle_should_fail_the_version_when_the_test_execution_is_missing(
             recipeId=mock_recipe_object.recipeId, recipeVersionId=mock_recipe_version_object.recipeVersionId
         ),
         status=recipe_version.RecipeVersionStatus.Failed,
+        statusReason="DomainException: No subnet with free IPs",
     )
     uow_mock.commit.assert_called()

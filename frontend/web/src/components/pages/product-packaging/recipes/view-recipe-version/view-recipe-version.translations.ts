@@ -9,6 +9,7 @@ export const i18n = {
   detailsVolumeSize: 'Volume size',
   detailsBaseImage: 'Base image',
   detailsStatus: 'Status',
+  detailsStatusReason: 'Why the test failed',
   detailsAuthor: 'Author',
   detailsLastContributor: 'Last contributor',
   detailsLastUpdate: 'Last update',

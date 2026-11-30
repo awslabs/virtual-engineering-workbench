@@ -41,6 +41,13 @@ export const ViewRecipeVersionOverview = ({
             <RecipeVersionStatus status={recipeVersion.status} />
           </ValueWithLabel>
         </SpaceBetween>
+        {recipeVersion.status === 'FAILED' && recipeVersion.statusReason &&
+          <SpaceBetween size="l">
+            <ValueWithLabel label={i18n.detailsStatusReason} data-test="status-reason">
+              {recipeVersion.statusReason}
+            </ValueWithLabel>
+          </SpaceBetween>
+        }
         <SpaceBetween size="l">
           <ValueWithLabel label={i18n.detailsVolumeSize} data-test="volume-size">
             {recipeVersion.recipeVersionVolumeSize} GB
