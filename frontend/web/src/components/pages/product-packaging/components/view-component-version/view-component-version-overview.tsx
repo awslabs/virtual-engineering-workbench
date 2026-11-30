@@ -42,6 +42,13 @@ export const ViewComponentVersionOverview = ({
               <ComponentVersionStatus status={componentVersion.status} />
             </ValueWithLabel>
           </SpaceBetween>
+          {componentVersion.status === 'FAILED' && componentVersion.statusReason &&
+            <SpaceBetween size="l">
+              <ValueWithLabel label={i18n.detailsStatusReason} data-test="status-reason">
+                {componentVersion.statusReason}
+              </ValueWithLabel>
+            </SpaceBetween>
+          }
           <SpaceBetween size="l">
             <ValueWithLabel label={i18n.detailsSoftwareVendor} data-test="software-vendor">
               {componentVersion.softwareVendor}

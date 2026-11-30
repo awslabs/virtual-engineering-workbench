@@ -144,6 +144,7 @@ def handle_complete_recipe_version_test_action(event: step_function_model.Comple
         recipeId=recipe_id_value_object.from_str(event.recipe_id),
         recipeVersionId=recipe_version_id_value_object.from_str(event.recipe_version_id),
         testExecutionId=recipe_version_test_execution_id_value_object.from_str(event.test_execution_id),
+        error=event.error,
     )
 
     recipe_version_test_status = dependencies.command_bus.handle(command)

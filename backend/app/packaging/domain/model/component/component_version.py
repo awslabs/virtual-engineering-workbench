@@ -67,6 +67,7 @@ class ComponentVersion(unit_of_work.Entity):
     licenseDashboard: Optional[str] = Field(None, title="LicenseDashboard")
     notes: Optional[str] = Field(None, title="Notes")
     status: ComponentVersionStatus = Field(..., title="Status")
+    statusReason: Optional[str] = Field(None, title="StatusReason")
     createDate: str = Field(..., title="CreateDate")
     createdBy: str = Field(..., title="CreatedBy")
     lastUpdateDate: str = Field(..., title="LastUpdateDate")

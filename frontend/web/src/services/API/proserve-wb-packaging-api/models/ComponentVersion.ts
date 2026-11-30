@@ -105,6 +105,12 @@ export interface ComponentVersion {
      */
     status: string;
     /**
+     * Why the last test of this version failed; absent when it passed or has not run
+     * @type {string}
+     * @memberof ComponentVersion
+     */
+    statusReason?: string;
+    /**
      * Create Date
      * @type {string}
      * @memberof ComponentVersion
@@ -172,6 +178,7 @@ export function ComponentVersionFromJSONTyped(json: any, ignoreDiscriminator: bo
         'licenseDashboard': !exists(json, 'licenseDashboard') ? undefined : json['licenseDashboard'],
         'notes': !exists(json, 'notes') ? undefined : json['notes'],
         'status': json['status'],
+        'statusReason': !exists(json, 'statusReason') ? undefined : json['statusReason'],
         'createDate': json['createDate'],
         'createdBy': json['createdBy'],
         'lastUpdateDate': json['lastUpdateDate'],
@@ -200,6 +207,7 @@ export function ComponentVersionToJSON(value?: ComponentVersion | null): any {
         'licenseDashboard': value.licenseDashboard,
         'notes': value.notes,
         'status': value.status,
+        'statusReason': value.statusReason,
         'createDate': value.createDate,
         'createdBy': value.createdBy,
         'lastUpdateDate': value.lastUpdateDate,

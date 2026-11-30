@@ -4698,6 +4698,10 @@ components:
           title: Status
           type: string
           description: Status of the Recipe Version (CREATING/CREATED/TESTING/VALIDATED/UPDATING/RELEASED/RETIRED/FAILED)
+        statusReason:
+          title: StatusReason
+          type: string
+          description: Why the last test of this version failed; absent when it passed or has not run
         createDate:
           title: CreateDate
           type: string
@@ -4959,6 +4963,10 @@ components:
           title: Status
           type: string
           description: Status of the component version (CREATING/CREATED/TESTING/VALIDATED/UPDATING/RELEASED/RETIRED/FAILED)
+        statusReason:
+          title: StatusReason
+          type: string
+          description: Why the last test of this version failed; absent when it passed or has not run
         createDate:
           title: CreateDate
           type: string
