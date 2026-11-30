@@ -11,5 +11,5 @@ mypy-boto3-sts ~= 1.42
 mypy_boto3_dynamodb ~= 1.42
 mypy_boto3_stepfunctions ~= 1.42
 nest-asyncio ~= 1.5
-pydantic ~= 2.12
+pydantic ~= 2.14
 retry2 ~= 0.9
