@@ -29,19 +29,20 @@ struct TestClaims {
 }
 
 fn generate_rsa_keys() -> (EncodingKey, jsonwebtoken::jwk::Jwk) {
-    use rsa::RsaPrivateKey;
+    use rsa::PrivateKey;
     use rsa::pkcs1::EncodeRsaPrivateKey;
 
-    let mut rng = rsa::rand_core::OsRng;
-    let private_key = RsaPrivateKey::new(&mut rng, 2048).unwrap();
+    let private_key = PrivateKey::new(&mut rand::rngs::SysRng, 2048).unwrap();
     let private_pem = private_key
         .to_pkcs1_pem(rsa::pkcs1::LineEnding::LF)
         .unwrap();
     let encoding_key = EncodingKey::from_rsa_pem(private_pem.as_bytes()).unwrap();
 
     let public_key = private_key.to_public_key();
-    let n = base64::engine::general_purpose::URL_SAFE_NO_PAD.encode(public_key.n().to_bytes_be());
-    let e = base64::engine::general_purpose::URL_SAFE_NO_PAD.encode(public_key.e().to_bytes_be());
+    let n = base64::engine::general_purpose::URL_SAFE_NO_PAD
+        .encode(public_key.n().to_be_bytes_trimmed_vartime());
+    let e = base64::engine::general_purpose::URL_SAFE_NO_PAD
+        .encode(public_key.e().to_be_bytes_trimmed_vartime());
 
     let jwk = serde_json::from_value(serde_json::json!({
         "kty": "RSA",
@@ -258,7 +259,7 @@ async fn test_validate_rejects_hs256() {
             exp: chrono::Utc::now().timestamp() + 3600,
             nonce: None,
         },
-        &EncodingKey::from_secret(b"secret"),
+        &EncodingKey::from_secret(b"secret").unwrap(),
     )
     .unwrap();
 
