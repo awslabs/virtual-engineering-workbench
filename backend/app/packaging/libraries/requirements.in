@@ -12,5 +12,5 @@ mypy-boto3-s3 ~= 1.42
 mypy-boto3-ssm ~= 1.42
 mypy-boto3-sts ~= 1.42
 natsort ~= 8.4.0
-pyyaml ~= 6.0.1
-semver ~= 3.0.1
+pyyaml ~= 6.0.4
+semver ~= 3.1.3
