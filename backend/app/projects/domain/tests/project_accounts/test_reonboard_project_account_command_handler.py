@@ -13,7 +13,7 @@ def test_reonboard_project_account_should_publish_event(
 ):
     # ARRANGE
     cmd = mock_reonboard_project_account_command
-    (_, projects_query_service_mock, message_bus_mock) = handler_dependencies
+    _, projects_query_service_mock, message_bus_mock = handler_dependencies
 
     projects_query_service_mock.get_project_by_id.return_value = sample_project
     mock_account_repo.get.return_value = project_account.ProjectAccount(
@@ -77,7 +77,7 @@ def test_can_onboard_new_account_to_existing_project(
 ):
     # ARRANGE
     cmd = mock_reonboard_project_account_command
-    (_, projects_query_service_mock, message_bus_mock) = handler_dependencies
+    _, projects_query_service_mock, message_bus_mock = handler_dependencies
 
     projects_query_service_mock.get_project_by_id.return_value = sample_project
     mock_account_repo.get.return_value = project_account.ProjectAccount(
@@ -108,7 +108,7 @@ def test_can_onboard_new_account_to_existing_project(
 
     # ASSERT
     mock_uow_2.commit.assert_called_once()
-    (key, ent) = mock_account_repo.update_entity.call_args.args
+    key, ent = mock_account_repo.update_entity.call_args.args
     assertpy.assert_that(key.model_dump()).is_equal_to(
         {
             "projectId": "123",

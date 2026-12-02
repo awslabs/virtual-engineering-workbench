@@ -8,7 +8,7 @@ def test_can_add_technology_to_project(handler_dependencies, mock_uow_2, mock_te
     cmd = command.AddTechnologyCommand(
         project_id=project_id_value_object.from_str("p-1"), name="tech-1", description="a technology called tech-1"
     )
-    (_, projects_query_service_mock, _) = handler_dependencies
+    _, projects_query_service_mock, _ = handler_dependencies
 
     # ACT
     command_handler.handle_add_technology_command(

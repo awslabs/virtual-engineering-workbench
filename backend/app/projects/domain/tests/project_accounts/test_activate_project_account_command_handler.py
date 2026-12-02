@@ -42,7 +42,7 @@ def test_can_activate_inactive_project_account(handler_dependencies, mock_uow_2,
         account_status=account_status_value_object.from_value_str("Active"),
         project_id=project_id_value_object.from_str("fake_project_id"),
     )
-    (_, projects_query_service_mock, _) = handler_dependencies
+    _, projects_query_service_mock, _ = handler_dependencies
     projects_query_service_mock.list_project_accounts.return_value = [account]
 
     # Act
@@ -52,7 +52,7 @@ def test_can_activate_inactive_project_account(handler_dependencies, mock_uow_2,
 
     # Assert
     mock_uow_2.commit.assert_called_once()
-    (key, ent) = mock_account_repo.update_entity.call_args.args
+    key, ent = mock_account_repo.update_entity.call_args.args
     assertpy.assert_that(key.model_dump()).is_equal_to(
         {
             "projectId": "fake_project_id",

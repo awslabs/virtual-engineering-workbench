@@ -25,7 +25,7 @@ def test_reassign_user_from_user_to_both(
         roles=[user_role_value_object.from_str(Role.PLATFORM_USER), user_role_value_object.from_str(Role.ADMIN)],
     )
 
-    (_, projects_query_service_mock, message_bus_mock) = handler_dependencies
+    _, projects_query_service_mock, message_bus_mock = handler_dependencies
     projects_query_service_mock.get_project_by_id.return_value = sample_project
     projects_query_service_mock.get_user_assignment.side_effect = [
         admin_sample_assignment,
@@ -69,7 +69,7 @@ def test_reassign_user_from_admin_to_user(
         roles=[user_role_value_object.from_str(Role.PLATFORM_USER)],
     )
 
-    (_, projects_query_service_mock, message_bus_mock) = handler_dependencies
+    _, projects_query_service_mock, message_bus_mock = handler_dependencies
     projects_query_service_mock.get_project_by_id.return_value = sample_project
     projects_query_service_mock.get_user_assignment.side_effect = [admin_sample_assignment, user_sample_assignment()]
 
@@ -108,7 +108,7 @@ def test_reassign_user_to_unknown_project(handler_dependencies, mock_uow_2):
         initiating_user_id=user_id_value_object.from_str("U1"),
         roles=[user_role_value_object.from_str(Role.PLATFORM_USER), user_role_value_object.from_str(Role.ADMIN)],
     )
-    (_, projects_query_service_mock, message_bus_mock) = handler_dependencies
+    _, projects_query_service_mock, message_bus_mock = handler_dependencies
 
     projects_query_service_mock.get_project_by_id.return_value = None
 
@@ -139,7 +139,7 @@ def test_reassign_when_user_is_program_owner_should_not_assign_frontend_admins(
         roles=[user_role_value_object.from_str(Role.ADMIN), user_role_value_object.from_str(Role.PROGRAM_OWNER)],
     )
 
-    (_, projects_query_service_mock, message_bus_mock) = handler_dependencies
+    _, projects_query_service_mock, message_bus_mock = handler_dependencies
 
     projects_query_service_mock.get_project_by_id.return_value = sample_project
     projects_query_service_mock.get_user_assignment.side_effect = [owner_sample_assignment, user_sample_assignment()]
@@ -183,7 +183,7 @@ def test_reassign_when_user_is_program_owner_should_keep_admin_role(
         ],
     )
 
-    (_, projects_query_service_mock, message_bus_mock) = handler_dependencies
+    _, projects_query_service_mock, message_bus_mock = handler_dependencies
 
     projects_query_service_mock.get_project_by_id.return_value = sample_project
     projects_query_service_mock.get_user_assignment.side_effect = [owner_sample_assignment, admin_sample_assignment]
@@ -223,7 +223,7 @@ def test_reassign_when_made_by_service_should_have_admin_as_max_role_boundary(
         roles=[user_role_value_object.from_str(Role.ADMIN)],
     )
 
-    (_, projects_query_service_mock, message_bus_mock) = handler_dependencies
+    _, projects_query_service_mock, message_bus_mock = handler_dependencies
     projects_query_service_mock.get_project_by_id.return_value = sample_project
     projects_query_service_mock.get_user_assignment.side_effect = [
         user_sample_assignment(),
