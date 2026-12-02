@@ -75,6 +75,12 @@ export interface RecipeVersion {
      */
     status: string;
     /**
+     * Why the last test of this version failed; absent when it passed or has not run
+     * @type {string}
+     * @memberof RecipeVersion
+     */
+    statusReason?: string;
+    /**
      * Create Date
      * @type {string}
      * @memberof RecipeVersion
@@ -150,6 +156,7 @@ export function RecipeVersionFromJSONTyped(json: any, ignoreDiscriminator: boole
         'recipeVersionVolumeSize': json['recipeVersionVolumeSize'],
         'recipeVersionIntegrations': !exists(json, 'recipeVersionIntegrations') ? undefined : json['recipeVersionIntegrations'],
         'status': json['status'],
+        'statusReason': !exists(json, 'statusReason') ? undefined : json['statusReason'],
         'createDate': json['createDate'],
         'createdBy': json['createdBy'],
         'lastUpdateDate': json['lastUpdateDate'],
@@ -176,6 +183,7 @@ export function RecipeVersionToJSON(value?: RecipeVersion | null): any {
         'recipeVersionVolumeSize': value.recipeVersionVolumeSize,
         'recipeVersionIntegrations': value.recipeVersionIntegrations,
         'status': value.status,
+        'statusReason': value.statusReason,
         'createDate': value.createDate,
         'createdBy': value.createdBy,
         'lastUpdateDate': value.lastUpdateDate,

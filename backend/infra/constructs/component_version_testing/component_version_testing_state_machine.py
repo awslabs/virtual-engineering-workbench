@@ -37,7 +37,16 @@ class ComponentVersionTestingStateMachine(constructs.Construct):
         super().__init__(scope, id)
 
         # Start State
-        start: sfn.Pass = sfn.Pass(self, "Start", output_path="$.detail")
+        # "error" starts empty so CompleteComponentVersionTest can always forward it; a catch overwrites it.
+        start: sfn.Pass = sfn.Pass(
+            self,
+            "Start",
+            parameters={
+                "componentId.$": "$.detail.componentId",
+                "componentVersionId.$": "$.detail.componentVersionId",
+                "error": {},
+            },
+        )
 
         # Fail State
         fail: sfn.Fail = sfn.Fail(self, "Fail")
@@ -68,6 +77,7 @@ class ComponentVersionTestingStateMachine(constructs.Construct):
                     "componentId.$": "$.componentId",
                     "componentVersionId.$": "$.componentVersionId",
                     "testExecutionId.$": "$$.Execution.Input.id",
+                    "error.$": "$.error",
                 }
             ),
             result_path="$.testExecutionDetails",

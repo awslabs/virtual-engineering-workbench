@@ -38,7 +38,17 @@ class RecipeVersionTestingStateMachine(constructs.Construct):
         super().__init__(scope, id)
 
         # Start State
-        start: sfn.Pass = sfn.Pass(self, "Start", output_path="$.detail")
+        # "error" starts empty so CompleteRecipeVersionTest can always forward it; a catch overwrites it.
+        start: sfn.Pass = sfn.Pass(
+            self,
+            "Start",
+            parameters={
+                "projectId.$": "$.detail.projectId",
+                "recipeId.$": "$.detail.recipeId",
+                "recipeVersionId.$": "$.detail.recipeVersionId",
+                "error": {},
+            },
+        )
 
         # Fail State
         fail: sfn.Fail = sfn.Fail(self, "Fail")
@@ -70,6 +80,7 @@ class RecipeVersionTestingStateMachine(constructs.Construct):
                     "recipeId.$": "$.recipeId",
                     "recipeVersionId.$": "$.recipeVersionId",
                     "testExecutionId.$": "$$.Execution.Input.id",
+                    "error.$": "$.error",
                 }
             ),
             result_path="$.testExecutionDetails",

@@ -10,3 +10,4 @@ class CompleteComponentVersionTestingCommand(command_bus.Command):
     componentId: component_id_value_object.ComponentIdValueObject
     componentVersionId: component_version_id_value_object.ComponentVersionIdValueObject
     testExecutionId: component_version_test_execution_id_value_object.ComponentVersionTestExecutionIdValueObject
+    error: dict | None = None

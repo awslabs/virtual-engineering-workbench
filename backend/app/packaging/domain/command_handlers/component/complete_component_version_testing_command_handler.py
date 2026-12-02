@@ -4,6 +4,7 @@ from app.packaging.domain.commands.component import complete_component_version_t
 from app.packaging.domain.events.recipe import recipe_version_update_on_component_update_requested
 from app.packaging.domain.exceptions import domain_exception
 from app.packaging.domain.model.component import component_version, component_version_test_execution
+from app.packaging.domain.model.shared import version_test_failure
 from app.packaging.domain.ports import (
     component_query_service,
     component_version_query_service,
@@ -81,6 +82,11 @@ def handle(
                 componentVersionId=command.componentVersionId.value,
             ),
             status=status,
+            statusReason=(
+                None
+                if status == component_version.ComponentVersionStatus.Validated
+                else version_test_failure.failure_reason(command.error) or version_test_failure.TEST_COMMANDS_FAILED
+            ),
         )
         uow.commit()
     if status == component_version.ComponentVersionStatus.Validated:
