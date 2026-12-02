@@ -13,5 +13,8 @@
   "dependencies": {
     "@astrojs/starlight": "^0.43.1",
     "astro": "^7.4.12"
+  },
+  "resolutions": {
+    "tar": "^8.0.5"
   }
 }
