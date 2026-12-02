@@ -32,7 +32,7 @@ fn generate_rsa_keys() -> (EncodingKey, jsonwebtoken::jwk::Jwk) {
     use rsa::RsaPrivateKey;
     use rsa::pkcs1::EncodeRsaPrivateKey;
 
-    let mut rng = rand::thread_rng();
+    let mut rng = rsa::rand_core::OsRng;
     let private_key = RsaPrivateKey::new(&mut rng, 2048).unwrap();
     let private_pem = private_key
         .to_pkcs1_pem(rsa::pkcs1::LineEnding::LF)

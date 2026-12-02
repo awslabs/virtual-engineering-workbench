@@ -274,7 +274,7 @@ async fn a_rejected_id_token_claim_value_is_not_logged_or_surfaced() {
 
     capture::enable();
 
-    let private_key = RsaPrivateKey::new(&mut rand::thread_rng(), 2048).unwrap();
+    let private_key = RsaPrivateKey::new(&mut rsa::rand_core::OsRng, 2048).unwrap();
     let pem = private_key
         .to_pkcs1_pem(rsa::pkcs1::LineEnding::LF)
         .unwrap();

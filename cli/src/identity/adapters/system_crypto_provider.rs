@@ -1,7 +1,8 @@
 use base64::Engine;
 use base64::engine::general_purpose::URL_SAFE_NO_PAD;
-use rand::RngCore;
-use rand::rngs::OsRng;
+use rand::Rng;
+use rand::rand_core::UnwrapErr;
+use rand::rngs::SysRng;
 use sha2::{Digest, Sha256};
 
 use crate::identity::domain::model::{Nonce, PkceChallenge, StateParam};
@@ -24,7 +25,7 @@ impl SystemCryptoProvider {
 impl CryptoProvider for SystemCryptoProvider {
     fn generate_pkce_challenge(&self) -> PkceChallenge {
         let mut bytes = [0u8; 96];
-        OsRng.fill_bytes(&mut bytes);
+        UnwrapErr(SysRng).fill_bytes(&mut bytes);
         let verifier = URL_SAFE_NO_PAD.encode(bytes);
         let digest = Sha256::digest(verifier.as_bytes());
         let challenge = URL_SAFE_NO_PAD.encode(digest);
@@ -36,13 +37,13 @@ impl CryptoProvider for SystemCryptoProvider {
 
     fn generate_state(&self) -> StateParam {
         let mut bytes = [0u8; 32];
-        OsRng.fill_bytes(&mut bytes);
+        UnwrapErr(SysRng).fill_bytes(&mut bytes);
         StateParam(URL_SAFE_NO_PAD.encode(bytes))
     }
 
     fn generate_nonce(&self) -> Nonce {
         let mut bytes = [0u8; 32];
-        OsRng.fill_bytes(&mut bytes);
+        UnwrapErr(SysRng).fill_bytes(&mut bytes);
         Nonce(URL_SAFE_NO_PAD.encode(bytes))
     }
 }
