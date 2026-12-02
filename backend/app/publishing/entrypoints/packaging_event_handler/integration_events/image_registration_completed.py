@@ -34,6 +34,7 @@ class ImageRegistrationCompleted(BaseModel):
     platform: str = Field(..., alias="platform")
     architecture: str = Field(..., alias="architecture")
     integrations: list[str] = Field([], title="integrations")
+    root_volume_size_gb: int | None = Field(None, alias="rootVolumeSizeGb")
     create_date: str = Field(..., alias="createDate")
     # Set when the image was built on an AWS Marketplace AMI (license data of that parent).
     marketplace_metadata: dict | None = Field(None, alias="marketplaceMetadata")

@@ -36,3 +36,4 @@ class AmiDescription(BaseModel):
     region: str = Field(..., title="Region")
     blockDeviceMappings: list[BlockDeviceMapping] = Field(default_factory=list, title="BlockDeviceMappings")
     productCodes: list[ProductCode] = Field(default_factory=list, title="ProductCodes")
+    rootVolumeSizeGb: Optional[int] = Field(None, title="RootVolumeSizeGb")
