@@ -58,7 +58,7 @@ SYSTEM_CONFIGURATION_MAPPING = {
             "Ubuntu 24": {
                 "ami_ssm_param_name": "/aws/service/canonical/ubuntu/server/24.04/stable/current/amd64/hvm/ebs-gp3/ami-id",
                 "command_ssm_document_name": "AWS-RunShellScript",
-                "instance_type": "m8i.2xlarge",
+                "instance_type": "m7i.2xlarge",
                 "run_testing_command": "awstoe run --documents << documents >> --execution-id /<< instance_id >> --log-s3-bucket-name << log_s3_bucket_name >> --log-s3-key-prefix << object_id >>/<< version_id >> --trace",
                 "setup_testing_environment_command": "curl https://awstoe-us-east-1.s3.us-east-1.amazonaws.com/latest/linux/amd64/awstoe --output /usr/bin/awstoe && chmod +x /usr/bin/awstoe",
             },
@@ -78,7 +78,7 @@ SYSTEM_CONFIGURATION_MAPPING = {
             "Microsoft Windows Server 2025": {
                 "ami_ssm_param_name": "/aws/service/ami-windows-latest/Windows_Server-2025-English-Core-Base",
                 "command_ssm_document_name": "AWS-RunPowerShellScript",
-                "instance_type": "m8i.2xlarge",
+                "instance_type": "m7i.2xlarge",
                 "run_testing_command": "awstoe run --documents << documents >> --execution-id /<< instance_id >> --log-s3-bucket-name << log_s3_bucket_name >> --log-s3-key-prefix << object_id >>/<< version_id >> --trace; exit $LastExitCode",
                 "setup_testing_environment_command": "Invoke-WebRequest https://awstoe-us-east-1.s3.us-east-1.amazonaws.com/latest/windows/amd64/awstoe.exe -OutFile C:\\Windows\\system32\\awstoe.exe ; exit $LastExitCode",
             },
@@ -89,8 +89,10 @@ PIPELINES_CONFIGURATION_MAPPING = {
     "Pipelines": {
         "amd64": {
             "allowed_build_instance_types": [
+                "m7i.2xlarge",
                 "m8a.2xlarge",
                 "m8i.2xlarge",
+                "m7i.4xlarge",
                 "m8a.4xlarge",
                 "m8i.4xlarge",
             ]
