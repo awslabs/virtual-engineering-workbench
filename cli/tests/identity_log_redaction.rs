@@ -265,7 +265,7 @@ async fn refresh_error_body_does_not_echo_the_refresh_token() {
 async fn a_rejected_id_token_claim_value_is_not_logged_or_surfaced() {
     use base64::Engine;
     use jsonwebtoken::{Algorithm, EncodingKey, Header, encode};
-    use rsa::RsaPrivateKey;
+    use rsa::PrivateKey;
     use rsa::pkcs1::EncodeRsaPrivateKey;
     use rsa::traits::PublicKeyParts;
     use vew::identity::adapters::jwt_token_validator::JwtTokenValidator;
@@ -274,7 +274,7 @@ async fn a_rejected_id_token_claim_value_is_not_logged_or_surfaced() {
 
     capture::enable();
 
-    let private_key = RsaPrivateKey::new(&mut rand::thread_rng(), 2048).unwrap();
+    let private_key = PrivateKey::new(&mut rand::rngs::SysRng, 2048).unwrap();
     let pem = private_key
         .to_pkcs1_pem(rsa::pkcs1::LineEnding::LF)
         .unwrap();
@@ -283,8 +283,8 @@ async fn a_rejected_id_token_claim_value_is_not_logged_or_surfaced() {
     let b64 = base64::engine::general_purpose::URL_SAFE_NO_PAD;
     let jwks = serde_json::json!({ "keys": [{
         "kty": "RSA", "kid": "test-kid", "use": "sig", "alg": "RS256",
-        "n": b64.encode(public_key.n().to_bytes_be()),
-        "e": b64.encode(public_key.e().to_bytes_be()),
+        "n": b64.encode(public_key.n().to_be_bytes_trimmed_vartime()),
+        "e": b64.encode(public_key.e().to_be_bytes_trimmed_vartime()),
     }]});
 
     let server = MockServer::start().await;

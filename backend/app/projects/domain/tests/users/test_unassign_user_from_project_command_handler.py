@@ -35,7 +35,7 @@ def test_unassign_user_from_project_removes_enrolments_assignments_and_publishes
         project_id=project_id_value_object.from_str("p0"),
         user_ids=[user_id_value_object.from_str("u0")],
     )
-    (_, projects_query_service_mock, message_bus_mock) = handler_dependencies
+    _, projects_query_service_mock, message_bus_mock = handler_dependencies
     projects_query_service_mock.get_project_by_id.return_value = sample_project
 
     # Act
@@ -77,7 +77,7 @@ def test_unassign_user_from_project_pages_when_fetching_enrolments(
         project_id=project_id_value_object.from_str("p0"),
         user_ids=[user_id_value_object.from_str("u0")],
     )
-    (_, projects_query_service_mock, message_bus_mock) = handler_dependencies
+    _, projects_query_service_mock, message_bus_mock = handler_dependencies
     projects_query_service_mock.get_project_by_id.return_value = sample_project
     enrolment_query_service_mock.list_enrolments_by_user.side_effect = [
         (
@@ -138,7 +138,7 @@ def test_unassign_user_from_project_when_has_more_than_99_enrolments_chunks_remo
         project_id=project_id_value_object.from_str("p0"),
         user_ids=[user_id_value_object.from_str("u0")],
     )
-    (_, projects_query_service_mock, message_bus_mock) = handler_dependencies
+    _, projects_query_service_mock, message_bus_mock = handler_dependencies
     projects_query_service_mock.get_project_by_id.return_value = sample_project
     enrolment_query_service_mock.list_enrolments_by_user.side_effect = [
         (
@@ -183,7 +183,7 @@ def test_unassign_user_from_project_when_has_multiple_users_chunks_removal_opera
         project_id=project_id_value_object.from_str("p0"),
         user_ids=[user_id_value_object.from_str("u0"), user_id_value_object.from_str("u1")],
     )
-    (_, projects_query_service_mock, message_bus_mock) = handler_dependencies
+    _, projects_query_service_mock, message_bus_mock = handler_dependencies
     projects_query_service_mock.get_project_by_id.return_value = sample_project
     enrolment_query_service_mock.list_enrolments_by_user.return_value = (
         [enrolment.Enrolment(id="e-123", projectId="project-0000", userId="mock_user", status="Pending")],
@@ -223,7 +223,7 @@ def test_unassign_user_from_project_when_has_multiple_users_and_enrollments_chun
         project_id=project_id_value_object.from_str("p0"),
         user_ids=[user_id_value_object.from_str("u0"), user_id_value_object.from_str("u1")],
     )
-    (_, projects_query_service_mock, message_bus_mock) = handler_dependencies
+    _, projects_query_service_mock, message_bus_mock = handler_dependencies
     projects_query_service_mock.get_project_by_id.return_value = sample_project
     enrolment_query_service_mock.list_enrolments_by_user.return_value = (
         [
@@ -263,7 +263,7 @@ def test_unassign_user_from_unknown_project_raises(
         project_id=project_id_value_object.from_str("p0"),
         user_ids=[user_id_value_object.from_str("u0")],
     )
-    (_, projects_query_service_mock, message_bus_mock) = handler_dependencies
+    _, projects_query_service_mock, message_bus_mock = handler_dependencies
 
     projects_query_service_mock.get_project_by_id.return_value = None
 
