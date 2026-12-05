@@ -18,3 +18,4 @@ Special thanks to the following authors for their contributions
 * Balachandar Raju
 * José Alfredo De Castro Nunes
 * Srujan Deodhar ([@srujan2401](https://github.com/srujan2401))
+* Tobias Drees ([@tobiasdr](https://github.com/tobiasdr))
