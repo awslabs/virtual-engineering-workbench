@@ -1195,11 +1195,11 @@ wheels = [
 
 [[package]]
 name = "mypy-boto3-cloudwatch"
-version = "1.43.26"
+version = "1.44.13"
 source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/9e/24/2e47ffdd6cc58d90ecb634fae9fa695ac805a7affcb05029e5d5cb77e1ae/mypy_boto3_cloudwatch-1.43.26.tar.gz", hash = "sha256:3b5e21fbcba3b317be452039371999c9f44731d403afd83762b7b5e6a8d5ece7", size = 38271, upload-time = "2026-06-09T20:33:05.651Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/ae/5c/24baf99c2a8e27757d87c3adb29d012af2e6a745750eeed4f1c75bbb56f9/mypy_boto3_cloudwatch-1.44.13.tar.gz", hash = "sha256:a63ba731ff981baf20646fb68a660e294b169e7cddcf8e5353c19864a5f6cf55", size = 42697, upload-time = "2026-11-27T23:28:43.841Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/fd/2e/8db4bb073227e49bc854b36d4d4c4852abe181239d79ab43ce64acdb7547/mypy_boto3_cloudwatch-1.43.26-py3-none-any.whl", hash = "sha256:56306a03a1d88315c9f38bf7605ea33c8915aa495761fba482dc39fe5952c493", size = 47792, upload-time = "2026-06-09T20:33:03.772Z" },
+    { url = "https://files.pythonhosted.org/packages/f0/09/6efae6884a4903d34f261a1706a0a62eb4b1673f184452b60cd04e5eed55/mypy_boto3_cloudwatch-1.44.13-py3-none-any.whl", hash = "sha256:dbc8e7f2104bd120b07450ddd6a39cb8bcdb0401fc200d3beb17375c45a89a3a", size = 52444, upload-time = "2026-11-27T23:28:40.927Z" },
 ]
 
 [[package]]
