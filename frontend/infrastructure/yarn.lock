@@ -2531,12 +2531,12 @@ __metadata:
   languageName: node
   linkType: hard
 
-"aws-cdk@npm:2.1114.1":
-  version: 2.1114.1
-  resolution: "aws-cdk@npm:2.1114.1"
+"aws-cdk@npm:2.1149.0":
+  version: 2.1149.0
+  resolution: "aws-cdk@npm:2.1149.0"
   bin:
     cdk: bin/cdk
-  checksum: 10c0/267b4579ab4122faa488cfde37b9848f19039d4e9d4e36b22d41c7c36bc8083d430dc503324fb54599cb81e49c6d494ee523a3cde504420cf362e598e0bc744f
+  checksum: 10c0/fefe7f67e8ab71123d86f8d46425a442eb95de3469a07db45d12be2d860184a31815961ebccf9b14592b83cf0cef82a7c99ebf42b63b5e7140a569d24c675028
   languageName: node
   linkType: hard
 
@@ -2590,15 +2590,15 @@ __metadata:
   languageName: node
   linkType: hard
 
-"axios@npm:^1.20.0":
-  version: 1.20.0
-  resolution: "axios@npm:1.20.0"
+"axios@npm:^1.21.1":
+  version: 1.21.1
+  resolution: "axios@npm:1.21.1"
   dependencies:
-    follow-redirects: "npm:^1.16.0"
+    follow-redirects: "npm:^1.16.2"
     form-data: "npm:^4.0.6"
     https-proxy-agent: "npm:^5.0.1"
     proxy-from-env: "npm:^2.1.0"
-  checksum: 10c0/976088acf532286356f4c2e65df1ef47ba7da3936d83e928d0d64357bbf5370456abd3eb5826c15df322335fcb1fe200d4a84b4fcf20ffccdd63b40d80fa495c
+  checksum: 10c0/8f0375ff53f1a8edfaadf6259559bb1d8b03daeeb2c4faf550752dac203508803f2430ff8cfe9bfcecbc22d2b8a9ae7a4021f3fc0307c571cbd3177dc5f127eb
   languageName: node
   linkType: hard
 
@@ -6184,11 +6184,11 @@ __metadata:
     "@types/node": "npm:^24.10.13"
     "@typescript-eslint/eslint-plugin": "npm:^8.56.1"
     "@typescript-eslint/parser": "npm:^8.56.1"
-    aws-cdk: "npm:2.1114.1"
+    aws-cdk: "npm:2.1149.0"
     aws-cdk-lib: "npm:2.260.0"
     aws-lambda: "npm:^1.0.7"
     aws-sdk-client-mock: "npm:^4.1.0"
-    axios: "npm:^1.20.0"
+    axios: "npm:^1.21.1"
     cdk-nag: "npm:^2.37.55"
     cognito-at-edge: "npm:^1.5.5"
     constructs: "npm:^10.5.1"
