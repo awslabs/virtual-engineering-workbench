@@ -22,7 +22,7 @@ jsonwebtoken = { version = "12", default-features = false, features = [
     "rust_crypto",
     "use_pem",
 ] }
-dirs = "5"
+dirs = "7"
 rayon = "1.10"
 socket2 = "0.6"
 
