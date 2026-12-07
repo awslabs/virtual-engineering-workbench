@@ -1,3 +1,4 @@
+import re
 from typing import Any
 
 import boto3
@@ -11,6 +12,7 @@ from app.packaging.adapters.exceptions import adapter_exception
 from app.packaging.domain.ports.marketplace_agreement_service import MarketplaceAgreementService
 from app.packaging.domain.ports.marketplace_ami_service import MarketplaceAmiService
 from app.packaging.domain.ports.marketplace_license_service import MarketplaceLicenseService
+from app.packaging.domain.ports.marketplace_offer_service import MarketplaceOfferService
 from app.packaging.domain.read_models.marketplace_agreement import MarketplaceAgreement
 from app.packaging.domain.read_models.marketplace_ami import MarketplaceAmi
 from app.packaging.domain.read_models.received_license import ReceivedLicense
@@ -18,16 +20,22 @@ from app.packaging.domain.read_models.received_license import ReceivedLicense
 logger = logging.Logger()
 
 AMI_STATE_AVAILABLE = "available"
+AMI_PRODUCT_RESOURCE_TYPE = "AmiProduct"
 EC2 = "ec2"
 GRACEFUL_DEGRADATION_ERROR_CODES = ("AccessDeniedException", "AuthorizationException")
 LICENSE_MANAGER = "license-manager"
 MARKETPLACE_AGREEMENT = "marketplace-agreement"
+MARKETPLACE_DISCOVERY = "marketplace-discovery"
+# Usage-based AMI pricing is priced per instance type: the dimension keys are the supported types.
+INSTANCE_TYPE_DIMENSION = re.compile(r"^[a-z][a-z0-9-]*\.[a-z0-9-]+$")
 MARKETPLACE_REGION = "us-east-1"
 MARKETPLACE_CATALOG_NAME = "AWSMarketplace"
 MARKETPLACE_OWNER = "aws-marketplace"
 
 
-class AwsMarketplaceDiscoveryService(MarketplaceAgreementService, MarketplaceAmiService, MarketplaceLicenseService):
+class AwsMarketplaceDiscoveryService(
+    MarketplaceAgreementService, MarketplaceAmiService, MarketplaceLicenseService, MarketplaceOfferService
+):
     def __init__(self, region: str, boto_session: Any = None):
         self._region = region
         self._boto_session = boto_session
@@ -38,6 +46,43 @@ class AwsMarketplaceDiscoveryService(MarketplaceAgreementService, MarketplaceAmi
             if self._boto_session
             else boto3.client(MARKETPLACE_AGREEMENT, region_name=MARKETPLACE_REGION)
         )
+
+    def __get_discovery_client(self) -> Any:
+        return (
+            self._boto_session.client(MARKETPLACE_DISCOVERY, region_name=MARKETPLACE_REGION)
+            if self._boto_session
+            else boto3.client(MARKETPLACE_DISCOVERY, region_name=MARKETPLACE_REGION)
+        )
+
+    def list_supported_instance_types(self, product_id: str) -> list[str]:
+        try:
+            client = self.__get_discovery_client()
+            offer_ids = []
+            kwargs: dict = {"filters": [{"filterType": "PRODUCT_ID", "filterValues": [product_id]}]}
+            while True:
+                response = client.list_purchase_options(**kwargs)
+                offer_ids += [
+                    o["purchaseOptionId"]
+                    for o in response.get("purchaseOptions", [])
+                    if o.get("purchaseOptionType") == "OFFER"
+                ]
+                if not response.get("nextToken"):
+                    break
+                kwargs["nextToken"] = response["nextToken"]
+            instance_types: set[str] = set()
+            for offer_id in offer_ids:
+                for term in client.get_offer_terms(offerId=offer_id).get("offerTerms", []):
+                    for rate_card in (term.get("usageBasedPricingTerm") or {}).get("rateCards", []):
+                        instance_types.update(
+                            c["dimensionKey"]
+                            for c in rate_card.get("rateCard", [])
+                            if INSTANCE_TYPE_DIMENSION.match(c.get("dimensionKey", ""))
+                        )
+        except ClientError as e:
+            # Unknown restriction: callers then let every instance type through.
+            logger.warning("Could not read the offer terms of %s, instance types are not checked: %s", product_id, e)
+            return []
+        return sorted(instance_types)
 
     def __get_lm_client(self) -> LicenseManagerClient:
         return (
@@ -54,7 +99,11 @@ class AwsMarketplaceDiscoveryService(MarketplaceAgreementService, MarketplaceAmi
             else boto3.client(EC2, region_name=_region)
         )
 
-    def list_active_agreements(self) -> list[MarketplaceAgreement]:
+    # Complexity 9 (limit 8): pagination loop + AMI-only client-side filter +
+    # graceful-degradation error handling. Splitting the loop hurts readability
+    # more than it helps; each branch is a distinct guard against a distinct
+    # AWS API failure mode.
+    def list_active_agreements(self) -> list[MarketplaceAgreement]:  # noqa: C901
         agreements = []
         next_token: str | None = None
         try:
@@ -66,6 +115,20 @@ class AwsMarketplaceDiscoveryService(MarketplaceAgreementService, MarketplaceAmi
                         {"name": "PartyType", "values": ["Acceptor"]},
                         {"name": "AgreementType", "values": ["PurchaseAgreement"]},
                         {"name": "Status", "values": ["ACTIVE"]},
+                        # ---------------------------------------------------------
+                        # SearchAgreements' filter combinations are more
+                        # restrictive than the docs' enum table suggests. AWS
+                        # rejects `PartyType + AgreementType + Status +
+                        # ResourceType` (and any two-filter combo that mixes
+                        # ResourceType with Status) with a `ValidationException`
+                        # (UNSUPPORTED_FILTERS).
+                        #
+                        # So ResourceType=AmiProduct cannot be sent here, and
+                        # the AMI-only invariant is enforced in this method
+                        # instead (the `resources[].type` filter in the loop
+                        # below), the same way ``ListPurchaseOptions`` results
+                        # are filtered in the offer discovery adapter.
+                        # ---------------------------------------------------------
                     ],
                 }
                 if next_token:
@@ -73,7 +136,15 @@ class AwsMarketplaceDiscoveryService(MarketplaceAgreementService, MarketplaceAmi
                 response = client.search_agreements(**kwargs)
                 for a in response.get("agreementViewSummaries", []):
                     resources = a["proposalSummary"]["resources"]
-                    product_id = resources[0]["id"] if resources else ""
+                    # AMI-only filter, applied here because SearchAgreements
+                    # cannot filter on ResourceType with Status. Every
+                    # resource on the agreement must be an AmiProduct; any
+                    # multi-product bundle containing a Container / SaaS /
+                    # Data / ProServices resource is dropped. Empty
+                    # `resources` (malformed AWS response) is also dropped.
+                    if not resources or any(r.get("type") != AMI_PRODUCT_RESOURCE_TYPE for r in resources):
+                        continue
+                    product_id = resources[0]["id"]
                     acceptance_time = a.get("acceptanceTime")
                     agreements.append(
                         MarketplaceAgreement(
@@ -97,6 +168,47 @@ class AwsMarketplaceDiscoveryService(MarketplaceAgreementService, MarketplaceAmi
                 return []
             raise adapter_exception.AdapterException(f"Failed to list marketplace agreements: {e}")
         return agreements
+
+    def is_ami_agreement(self, agreement_id: str) -> bool:
+        """Whether every resource on ``agreement_id`` is an ``AmiProduct``.
+
+        Deliberately does NOT use the graceful-degradation path that
+        ``list_active_agreements`` and ``list_received_licenses`` use. Those
+        are read-side discovery calls where returning an empty list hides
+        nothing of consequence. This method answers an admission question,
+        so an AccessDenied must not be allowed to read as ``False`` (drop
+        the event) or ``True`` (admit it) -- both would be a silent policy
+        decision made by an IAM misconfiguration. The caller is told the
+        type is unknown and decides.
+        """
+        try:
+            response = self.__get_agreement_client().describe_agreement(agreementId=agreement_id)
+        except ClientError as e:
+            raise adapter_exception.AdapterException(f"Failed to describe agreement {agreement_id}: {e}")
+
+        resources = response.get("proposalSummary", {}).get("resources", [])
+        # Mirrors the AMI-only invariant in ``list_active_agreements``: an
+        # empty ``resources`` is a malformed response, not an AMI agreement.
+        if not resources:
+            logger.warning(
+                {
+                    "Message": "Agreement has no resources; treating as non-AMI.",
+                    "AgreementId": agreement_id,
+                }
+            )
+            return False
+
+        return all(r.get("type") == AMI_PRODUCT_RESOURCE_TYPE for r in resources)
+
+    def get_agreement_status(self, agreement_id: str) -> str:
+        try:
+            response = self.__get_agreement_client().describe_agreement(agreementId=agreement_id)
+        except ClientError as e:
+            raise adapter_exception.AdapterException(f"Failed to describe agreement {agreement_id}: {e}") from e
+        status = response.get("status")
+        if not status:
+            raise adapter_exception.AdapterException(f"DescribeAgreement returned no status for {agreement_id}")
+        return status
 
     def list_marketplace_amis_by_product_code(self, product_code: str, region: str) -> list[MarketplaceAmi]:
         try:
@@ -214,4 +326,5 @@ class AwsMarketplaceDiscoveryService(MarketplaceAgreementService, MarketplaceAmi
             region=region,
             creationDate=img.get("CreationDate"),
             deprecationTime=img.get("DeprecationTime"),
+            rootDeviceName=img.get("RootDeviceName"),
         )

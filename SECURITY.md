@@ -24,7 +24,7 @@ If you discover a security vulnerability, please report it by emailing <aws-secu
 
 ### Operational Security
 
-- CloudWatch Logs retain data for 2 months by default
+- CloudWatch Logs retain data for 2 months by default; the AgentCore MCP gateway application logs retain data for 1 month
 - WAF anomaly detection alarms are configured for blocked request monitoring
 - API Gateway throttling is set to 1000 req/s with 500 burst
 - `data_trace_enabled` is automatically disabled for non-dev environments
@@ -37,26 +37,27 @@ If you discover a security vulnerability, please report it by emailing <aws-secu
 
 ### Authentication & Authorization
 
-- Cognito User Pool with OIDC/SAML federation (self-signup disabled)
-- Amazon Verified Permissions with Cedar policies for fine-grained authorization
+- Cognito User Pool with OIDC federation (self-signup disabled); SAML is not configured
+- User APIs: a Lambda request authorizer validates the Cognito JWT and checks Amazon Verified Permissions with Cedar policies
+- Service-to-service (S2S) APIs: Cognito user pool authorizer with OAuth client credentials and per-operation scopes; Cedar is not used on this path
+- `/internal/*` operations between bounded contexts: API Gateway IAM (SigV4) authorization
 - Lambda@Edge JWT validation on CloudFront viewer requests
-- API Gateway IAM authentication
 
 ## Known Security Considerations
 
 ### Accepted Design Decisions
 
 - Lambda@Edge allows unauthenticated access to landing and documentation pages; backend API has independent auth
-- `/webhooks/github` endpoint is unauthenticated by design; implement HMAC-SHA256 signature validation in handler
 - cdk_nag suppressions are documented in source code for EC2 workbench launch template configurations
 - Client IP header is included in CloudFront error responses for debugging
+- Service-to-service clients are scoped to a deployment, not to a project. The Provisioning and Projects S2S routes authorize on the OAuth scope alone, so a client holding a scope may act on any project in the deployment; the Provisioning lifecycle routes act under a service identity (`PROVISIONING_S2S_API_USER`). The Packaging routes additionally require the client to be assigned to the project in the path. See [Authorization model](docs/authorization-model.md)
 
 ### Production Recommendations
 
 - Enable KMS customer-managed keys for CloudWatch log groups containing sensitive data
 - Configure S3 server access logging for audit requirements
-- Add GitHub webhook signature validation
 - Review cdk_nag suppressions periodically
+- Treat service-to-service credentials as deployment-wide. Where separate teams must not reach each other's projects, run separate VEW deployments; alternatively add the Packaging `require_access` check to the Provisioning and Projects routers, and expect existing clients that reach across projects to start being refused
 
 ## Compliance Considerations
 

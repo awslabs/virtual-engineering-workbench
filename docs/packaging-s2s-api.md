@@ -1,10 +1,9 @@
 # Packaging service-to-service API
 
-The Packaging S2S API is a thin proof of concept over the existing UI commands for
-project-scoped components, recipes, pipelines, and image builds. All resources use
-the existing internal IDs and request field names. There are no external-ID
-mappings, ETags, or separate reconciliation operations. This document describes
-the local contract; it does not claim deployed AWS availability.
+The Packaging S2S API lets another application manage project-scoped components,
+recipes, pipelines and image builds without a signed-in user. It exposes the same
+operations the portal uses, with the same internal IDs and request field names.
+There are no external-ID mappings, ETags or separate reconciliation operations.
 
 ## Prerequisites
 
@@ -13,6 +12,8 @@ The OAuth client needs these scopes:
 - `clients/packaging/component.read`
 - `clients/packaging/component.write`
 - `clients/packaging/component.release` to release a validated version
+
+No S2S route is authorized by Cedar. The packaging routes require both an OAuth scope and a project assignment; other contexts' S2S routes check the scope only. [Authorization model](authorization-model.md) has the detail.
 
 An administrator must also assign the client to every project it may access. OAuth scopes grant an action; a project assignment grants access to a particular project. Requests need both.
 

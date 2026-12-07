@@ -21,10 +21,10 @@ jobs:
     permissions:
       contents: read
     steps:
-      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Set up uv
-        uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6
+        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
 
       # setup-python has no Amazon Linux 2 (arm64) build — let uv provide Python
       # via its OS-agnostic standalone builds (same approach as local dev).
@@ -32,7 +32,7 @@ jobs:
         run: uv python install 3.13
 
       - name: Set up Java (Corretto 21, for DynamoDB Local)
-        uses: actions/setup-java@c1e323688fd81a25caa38c78aa6df2d33d3e20d9 # v4
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: corretto
           java-version: "21"
@@ -48,6 +48,24 @@ jobs:
       - name: Security scan (bandit — fail on medium+ severity)
         working-directory: backend
         run: uv run bandit -r app --ini bandit.ini -ll -q
+
+      - name: Dependency update coverage
+        run: uv run --no-project --python 3.13 python scripts/check-dependency-coverage.py
+
+      - name: Lambda lockfiles match compile.sh
+        working-directory: backend
+        # Dependabot compiles inside each directory, so its "# via" lines differ.
+        run: bash scripts/compile.sh && git diff --exit-code -I '^[[:space:]]*#' -- app infra
+
+      - name: Lambda lockfiles install for the Lambda runtime
+        working-directory: backend
+        # A real install, as CDK bundling does, so hashes and platform wheels are checked.
+        run: |
+          target_args=$(uv run python -c 'from aws_cdk import aws_lambda; from infra import constants; from infra.constructs.bundling import uv_target_args; print(" ".join(uv_target_args(aws_lambda.Runtime.PYTHON_3_13.name, constants.LAMBDA_ARCHITECTURE.name)))')
+          for req in $(find app infra -name requirements.in | sort); do
+            echo "Installing ${req%.in}.txt"
+            uv pip install -q --no-compile $target_args --target "$(mktemp -d)" -r "${req%.in}.txt"
+          done
 
       - name: Dependency vulnerability audit (pip-audit)
         working-directory: backend
@@ -65,10 +83,10 @@ jobs:
     env:
       COREPACK_ENABLE_DOWNLOAD_PROMPT: "0"
     steps:
-      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Set up Node 24
-        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: "24"
 
@@ -99,16 +117,54 @@ jobs:
         working-directory: frontend/web
         run: yarn build
 
+  frontend-infrastructure:
+    name: Frontend infrastructure (lint, test, build)
+    runs-on: codebuild-vew-ci-${{ github.run_id }}-${{ github.run_attempt }}
+    permissions:
+      contents: read
+    env:
+      COREPACK_ENABLE_DOWNLOAD_PROMPT: "0"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Node 24
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "24"
+
+      - name: Enable Yarn 4 (corepack)
+        run: corepack enable
+
+      - name: Install
+        working-directory: frontend/infrastructure
+        run: yarn install --immutable
+
+      - name: Dependency vulnerability audit (high+)
+        working-directory: frontend/infrastructure
+        run: yarn npm audit --severity high
+
+      - name: Lint
+        working-directory: frontend/infrastructure
+        run: yarn lint
+
+      - name: Unit tests
+        working-directory: frontend/infrastructure
+        run: yarn test:ci
+
+      - name: Build
+        working-directory: frontend/infrastructure
+        run: yarn build
+
   iac-scan:
     name: IaC scan (checkov)
     runs-on: ubuntu-latest
     permissions:
       contents: read
     steps:
-      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Set up uv
-        uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6
+        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
 
       - name: Checkov (CFN templates, Dockerfiles, workflows)
         run: uvx --from 'checkov==3.3.8' checkov -d . --config-file .checkov.yaml

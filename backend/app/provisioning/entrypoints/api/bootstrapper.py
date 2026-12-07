@@ -19,9 +19,7 @@ from app.provisioning.adapters.repository.dynamo_entity_migrations import (
     migrations_config,
 )
 from app.provisioning.adapters.services import aws_parameter_service as ssm_parameter_service_v2
-from app.provisioning.adapters.services import (
-    ec2_instance_management_service,
-)
+from app.provisioning.adapters.services import ec2_instance_management_service
 from app.provisioning.domain.aggregates.internal import networking_helpers
 from app.provisioning.domain.command_handlers.product_provisioning import (
     authorize_user_ip_address,

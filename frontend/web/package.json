@@ -16,18 +16,19 @@
     "ace-diff": "^4.0.0",
     "amazon-cognito-identity-js": "^6.3.16",
     "aws-amplify": "^6.16.2",
-    "axios": "^1.20.0",
+    "axios": "^1.21.1",
     "chart.js": "^4.5.1",
     "chartjs-adapter-date-fns": "^3.0.0",
     "cronstrue": "^3.13.0",
-    "cross-spawn": "^7.0.6",
+    "cross-spawn": "^7.1.0",
     "date-fns": "^4.1.0",
-    "fast-xml-parser": "^5.10.1",
+    "dompurify": "^3",
+    "fast-xml-parser": "^5.12.1",
     "jquery": "^4.0.0",
     "js-confetti": "^0.13.1",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
-    "react-router-dom": "^7.13.1",
+    "react-router-dom": "^7.18.7",
     "recoil": "^0.7.7",
     "semver": "^7.7.4",
     "swagger-ui-react": "^5.32.4",
@@ -38,12 +39,12 @@
   },
   "resolutions": {
     "@cloudscape-design/component-toolkit": "^1.0.0-beta.90",
-    "axios": "^1.20.0",
-    "basic-ftp": "^6.2.1",
-    "cross-spawn": "^7.0.6",
+    "axios": "^1.21.1",
+    "basic-ftp": "^6.2.4",
+    "cross-spawn": "^7.1.0",
     "diff": "^8.0.3",
     "dompurify": "^3.4.17",
-    "fast-xml-parser": "^5.10.1",
+    "fast-xml-parser": "^5.12.1",
     "immutable": "^4.3.9",
     "js-yaml": "^4.3.2",
     "path-to-regexp": "^8.0.0",
@@ -52,7 +53,7 @@
     "serialize-javascript": "^7.0.5",
     "shell-quote": "^1.11.0",
     "source-map-js": "^1.2.2",
-    "tar": "^7.5.21",
+    "tar": "^8.0.5",
     "undici@npm:^6.25.0": "^6.29.0",
     "undici@npm:^7.21.0": "^7.30.0",
     "flatted": "^3.4.2",
@@ -63,8 +64,15 @@
     "@nestjs/core": "^11.1.18",
     "follow-redirects": "^1.16.2",
     "uuid": "^14.0.0",
-    "qs": "^6.15.2",
-    "esbuild": "^0.28.1"
+    "qs": "^6.16.1",
+    "esbuild": "^0.28.1",
+    "glob@npm:14.0.4": "^14.0.6",
+    "minimatch@npm:^9.0.4": "^11.0.1",
+    "minimatch@npm:^9.0.5": "^11.0.1",
+    "minimatch@npm:^10.1.1": "^11.0.1",
+    "minimatch@npm:^10.2.1": "^11.0.1",
+    "minimatch@npm:^10.2.2": "^11.0.1",
+    "minimatch@npm:^10.2.4": "^11.0.1"
   },
   "scripts": {
     "dev": "vite --port 3000",
@@ -99,11 +107,12 @@
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
-    "@openapitools/openapi-generator-cli": "^2.30.0",
+    "@openapitools/openapi-generator-cli": "^2.44.0",
     "@stylistic/eslint-plugin": "^5.9.0",
     "@testing-library/dom": "^10.4.0",
     "@testing-library/jest-dom": "^6.9.1",
     "@testing-library/react": "^15.0.7",
+    "@types/dompurify": "^3",
     "@types/jquery": "^4.0.0",
     "@types/js-yaml": "^4.0.9",
     "@types/node": "^25.3.1",
@@ -146,7 +155,7 @@
       "built": true
     },
     "@tree-sitter-grammars/tree-sitter-yaml": {
-      "built": true
+      "built": false
     },
     "core-js-pure": {
       "built": true
@@ -158,10 +167,10 @@
       "built": true
     },
     "tree-sitter": {
-      "built": true
+      "built": false
     },
     "tree-sitter-json": {
-      "built": true
+      "built": false
     }
   },
   "packageManager": "yarn@4.14.1"

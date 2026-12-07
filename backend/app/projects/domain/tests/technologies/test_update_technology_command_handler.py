@@ -16,7 +16,7 @@ def test_can_update_technology_to_project(
         name="technology1",
         description="a technology called tech-1",
     )
-    (_, projects_query_service_mock, _) = handler_dependencies
+    _, projects_query_service_mock, _ = handler_dependencies
     technologies_query_service_mock = mock.create_autospec(
         spec=technologies_query_service.TechnologiesQueryService, instance=True
     )

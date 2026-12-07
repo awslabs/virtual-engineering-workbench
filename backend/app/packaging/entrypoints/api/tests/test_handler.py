@@ -2005,3 +2005,238 @@ def test_discover_marketplace_subscriptions_should_return_200(lambda_context, au
 
     # ASSERT
     assertpy.assert_that(result["statusCode"]).is_equal_to(200)
+
+
+def test_resolve_aws_published_ami_should_return_200(lambda_context, authenticated_event, mocked_dependencies):
+    from app.packaging.domain.query_services.aws_published_ami_domain_query_service import (
+        AwsPublishedAmiDomainQueryService,
+        AwsPublishedAmiResolutionResult,
+    )
+    from app.packaging.domain.read_models.aws_published_ami import AwsPublishedAmiCandidate
+    from app.packaging.entrypoints.api import handler
+
+    handler.dependencies = mocked_dependencies
+    svc = mock.create_autospec(spec=AwsPublishedAmiDomainQueryService, instance=True)
+    svc.resolve_listing.return_value = AwsPublishedAmiResolutionResult(
+        listingId="listing-1",
+        productId="prod-rhel9",
+        productName="Red Hat Enterprise Linux 9",
+        region="us-east-1",
+        unambiguous=True,
+        resolved=AwsPublishedAmiCandidate(
+            amiId="ami-0b07d2bc8152a1d84", amiName="RHEL-9.6.0_HVM", ownerId="309956199498", region="us-east-1"
+        ),
+    )
+    mocked_dependencies.aws_published_ami_qry_svc = svc
+
+    event = authenticated_event(
+        json.dumps({"listingId": "listing-1"}),
+        "/projects/proj-123/images/aws-published/resolve",
+        "POST",
+    )
+
+    result = handler.handler(event, lambda_context)
+
+    assertpy.assert_that(result["statusCode"]).is_equal_to(200)
+    body = json.loads(result["body"])
+    assertpy.assert_that(body["resolved"]["amiId"]).is_equal_to("ami-0b07d2bc8152a1d84")
+    _, kwargs = svc.resolve_listing.call_args
+    assertpy.assert_that(kwargs["listing_id"]).is_equal_to("listing-1")
+    assertpy.assert_that(kwargs["project_id"].value).is_equal_to("proj-123")
+
+
+def test_resolve_aws_published_ami_should_return_400_for_non_aws_listing(
+    lambda_context, authenticated_event, mocked_dependencies
+):
+    from app.packaging.domain.exceptions import domain_exception
+    from app.packaging.domain.query_services.aws_published_ami_domain_query_service import (
+        AwsPublishedAmiDomainQueryService,
+    )
+    from app.packaging.entrypoints.api import handler
+
+    handler.dependencies = mocked_dependencies
+    svc = mock.create_autospec(spec=AwsPublishedAmiDomainQueryService, instance=True)
+    svc.resolve_listing.side_effect = domain_exception.DomainException("not published by AWS")
+    mocked_dependencies.aws_published_ami_qry_svc = svc
+
+    event = authenticated_event(
+        json.dumps({"listingId": "listing-canonical"}),
+        "/projects/proj-123/images/aws-published/resolve",
+        "POST",
+    )
+
+    result = handler.handler(event, lambda_context)
+
+    assertpy.assert_that(result["statusCode"]).is_equal_to(400)
+
+
+MARKETPLACE_PRODUCT_ID = "prod-ib2w5aw4ynhey"
+
+
+def _recipe_component_versions():
+    return [
+        api_model.RecipeComponentVersion(
+            componentId=GlobalVariables.TEST_COMPONENT_ID.value,
+            componentName=GlobalVariables.TEST_COMPONENT_NAME.value,
+            componentVersionId=GlobalVariables.TEST_COMPONENT_VERSION_ID.value,
+            componentVersionName=GlobalVariables.TEST_COMPONENT_VERSION_NAME.value,
+            componentVersionType=GlobalVariables.TEST_COMPONENT_VERSION_TYPE.value,
+            order=1,
+        )
+    ]
+
+
+def test_create_recipe_version_should_pass_the_marketplace_parent_image(
+    mocked_dependencies, mocked_create_recipe_version_cmd_handler, create_recipe_version
+):
+    from app.packaging.entrypoints.api import handler
+
+    handler.dependencies = mocked_dependencies
+
+    status_code, _ = create_recipe_version(
+        recipe_id=GlobalVariables.TEST_RECIPE_ID.value,
+        recipe_version_components_versions=_recipe_component_versions(),
+        parent_image_product_id=MARKETPLACE_PRODUCT_ID,
+    )
+
+    assertpy.assert_that(status_code).is_equal_to(200)
+    command = mocked_create_recipe_version_cmd_handler.call_args.args[0]
+    assertpy.assert_that(command.parentImageProductId.value).is_equal_to(MARKETPLACE_PRODUCT_ID)
+
+
+def test_create_recipe_version_without_marketplace_parent_should_leave_it_unset(
+    mocked_dependencies, mocked_create_recipe_version_cmd_handler, create_recipe_version
+):
+    from app.packaging.entrypoints.api import handler
+
+    handler.dependencies = mocked_dependencies
+
+    status_code, _ = create_recipe_version(
+        recipe_id=GlobalVariables.TEST_RECIPE_ID.value,
+        recipe_version_components_versions=_recipe_component_versions(),
+    )
+
+    assertpy.assert_that(status_code).is_equal_to(200)
+    assertpy.assert_that(mocked_create_recipe_version_cmd_handler.call_args.args[0].parentImageProductId).is_none()
+
+
+def test_update_recipe_version_should_pass_the_marketplace_parent_image(
+    mocked_dependencies, mocked_update_recipe_version_cmd_handler, update_recipe_version
+):
+    from app.packaging.entrypoints.api import handler
+
+    handler.dependencies = mocked_dependencies
+
+    status_code, _ = update_recipe_version(
+        recipe_id=GlobalVariables.TEST_RECIPE_ID.value,
+        recipe_version_id=GlobalVariables.TEST_RECIPE_VERSION_ID.value,
+        recipe_version_components_versions=_recipe_component_versions(),
+        parent_image_product_id=MARKETPLACE_PRODUCT_ID,
+    )
+
+    assertpy.assert_that(status_code).is_equal_to(200)
+    command = mocked_update_recipe_version_cmd_handler.call_args.args[0]
+    assertpy.assert_that(command.parentImageProductId.value).is_equal_to(MARKETPLACE_PRODUCT_ID)
+
+
+def test_create_recipe_version_should_reject_an_invalid_marketplace_product_id(
+    mocked_dependencies, mocked_create_recipe_version_cmd_handler, create_recipe_version
+):
+    from app.packaging.entrypoints.api import handler
+
+    handler.dependencies = mocked_dependencies
+
+    status_code, _ = create_recipe_version(
+        recipe_id=GlobalVariables.TEST_RECIPE_ID.value,
+        recipe_version_components_versions=_recipe_component_versions(),
+        parent_image_product_id="ami-0123456789abcdef0",
+    )
+
+    assertpy.assert_that(status_code).is_equal_to(400)
+    mocked_create_recipe_version_cmd_handler.assert_not_called()
+
+
+@pytest.mark.parametrize(
+    "parent_image_product_id,expected_product_id,expected_reset",
+    (
+        (None, None, False),  # field left out: keep the current base image
+        ("", None, True),  # explicit empty: back to the platform default
+    ),
+)
+def test_update_recipe_version_base_image_keep_or_reset(
+    mocked_dependencies,
+    mocked_update_recipe_version_cmd_handler,
+    update_recipe_version,
+    parent_image_product_id,
+    expected_product_id,
+    expected_reset,
+):
+    from app.packaging.entrypoints.api import handler
+
+    handler.dependencies = mocked_dependencies
+
+    status_code, _ = update_recipe_version(
+        recipe_id=GlobalVariables.TEST_RECIPE_ID.value,
+        recipe_version_id=GlobalVariables.TEST_RECIPE_VERSION_ID.value,
+        recipe_version_components_versions=_recipe_component_versions(),
+        parent_image_product_id=parent_image_product_id,
+    )
+
+    assertpy.assert_that(status_code).is_equal_to(200)
+    command = mocked_update_recipe_version_cmd_handler.call_args.args[0]
+    assertpy.assert_that(command.parentImageProductId).is_equal_to(expected_product_id)
+    assertpy.assert_that(command.resetParentImage).is_equal_to(expected_reset)
+
+
+def test_create_recipe_version_should_pass_an_imported_aws_published_image(
+    mocked_dependencies, mocked_create_recipe_version_cmd_handler, create_recipe_version
+):
+    from app.packaging.entrypoints.api import handler
+
+    handler.dependencies = mocked_dependencies
+
+    status_code, _ = create_recipe_version(
+        recipe_id=GlobalVariables.TEST_RECIPE_ID.value,
+        recipe_version_components_versions=_recipe_component_versions(),
+        parent_image_id="image-rhel9abc",
+    )
+
+    assertpy.assert_that(status_code).is_equal_to(200)
+    command = mocked_create_recipe_version_cmd_handler.call_args.args[0]
+    assertpy.assert_that(command.parentImageId.value).is_equal_to("image-rhel9abc")
+    assertpy.assert_that(command.parentImageProductId).is_none()
+
+
+@pytest.mark.parametrize(
+    "product_id,image_id,expected_image_id,expected_reset",
+    (
+        ("", "image-rhel9abc", "image-rhel9abc", True),  # wizard switching to an imported image
+        (None, "", None, True),  # explicit empty image: back to the platform default
+        (None, None, None, False),  # field left out: keep
+    ),
+)
+def test_update_recipe_version_with_imported_image(
+    mocked_dependencies,
+    mocked_update_recipe_version_cmd_handler,
+    update_recipe_version,
+    product_id,
+    image_id,
+    expected_image_id,
+    expected_reset,
+):
+    from app.packaging.entrypoints.api import handler
+
+    handler.dependencies = mocked_dependencies
+
+    status_code, _ = update_recipe_version(
+        recipe_id=GlobalVariables.TEST_RECIPE_ID.value,
+        recipe_version_id=GlobalVariables.TEST_RECIPE_VERSION_ID.value,
+        recipe_version_components_versions=_recipe_component_versions(),
+        parent_image_product_id=product_id,
+        parent_image_id=image_id,
+    )
+
+    assertpy.assert_that(status_code).is_equal_to(200)
+    command = mocked_update_recipe_version_cmd_handler.call_args.args[0]
+    assertpy.assert_that(command.parentImageId.value if command.parentImageId else None).is_equal_to(expected_image_id)
+    assertpy.assert_that(command.resetParentImage).is_equal_to(expected_reset)
