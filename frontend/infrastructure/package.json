@@ -9,7 +9,7 @@
     "build": "tsc",
     "watch": "tsc -w",
     "test": "NODE_OPTIONS=--experimental-vm-modules jest --detectOpenHandles",
-    "test:ci": "NODE_OPTIONS=--experimental-vm-modules jest --ci --testResultsProcessor=\"jest-junit\"",
+    "test:ci": "NODE_OPTIONS=\"--experimental-vm-modules --max-old-space-size=4096\" jest --ci --maxWorkers=2 --testResultsProcessor=\"jest-junit\"",
     "cdk": "cdk",
     "lint": "eslint \"**/*.ts\"",
     "lint:fix": "eslint \"**/*.ts\" --fix"
@@ -51,7 +51,7 @@
     "@aws-sdk/client-wafv2": "^3.1183.0",
     "@middy/core": "^4.7.0",
     "aws-cdk": "2.1149.0",
-    "aws-cdk-lib": "2.260.0",
+    "aws-cdk-lib": "2.278.0",
     "aws-lambda": "^1.0.7",
     "axios": "^1.21.1",
     "cognito-at-edge": "^1.5.4",
