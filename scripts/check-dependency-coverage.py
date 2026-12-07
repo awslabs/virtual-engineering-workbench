@@ -85,7 +85,6 @@ PIN_EXEMPT: dict[tuple[str, str], str] = {
             "constructs",
             "typeguard",
             "pyyaml",
-            "semver",
             "urllib3",
             "aws-durable-execution-sdk-python-testing",
             "black",
@@ -98,8 +97,6 @@ PIN_EXEMPT: dict[tuple[str, str], str] = {
     },
     ("backend/app/packaging/libraries/requirements.in", "natsort"): _PIN_REASON,
     ("backend/app/packaging/libraries/requirements.in", "pyyaml"): _PIN_REASON,
-    ("backend/app/packaging/libraries/requirements.in", "semver"): _PIN_REASON,
-    ("backend/app/provisioning/libraries/requirements.in", "semver"): _PIN_REASON,
 }
 
 # Actions whose "uses:" comment can't be a full version.
