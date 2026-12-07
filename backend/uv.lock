@@ -1195,20 +1195,20 @@ wheels = [
 
 [[package]]
 name = "mypy-boto3-cloudwatch"
-version = "1.43.26"
+version = "1.44.13"
 source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/9e/24/2e47ffdd6cc58d90ecb634fae9fa695ac805a7affcb05029e5d5cb77e1ae/mypy_boto3_cloudwatch-1.43.26.tar.gz", hash = "sha256:3b5e21fbcba3b317be452039371999c9f44731d403afd83762b7b5e6a8d5ece7", size = 38271, upload-time = "2026-06-09T20:33:05.651Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/ae/5c/24baf99c2a8e27757d87c3adb29d012af2e6a745750eeed4f1c75bbb56f9/mypy_boto3_cloudwatch-1.44.13.tar.gz", hash = "sha256:a63ba731ff981baf20646fb68a660e294b169e7cddcf8e5353c19864a5f6cf55", size = 42697, upload-time = "2026-11-27T23:28:43.841Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/fd/2e/8db4bb073227e49bc854b36d4d4c4852abe181239d79ab43ce64acdb7547/mypy_boto3_cloudwatch-1.43.26-py3-none-any.whl", hash = "sha256:56306a03a1d88315c9f38bf7605ea33c8915aa495761fba482dc39fe5952c493", size = 47792, upload-time = "2026-06-09T20:33:03.772Z" },
+    { url = "https://files.pythonhosted.org/packages/f0/09/6efae6884a4903d34f261a1706a0a62eb4b1673f184452b60cd04e5eed55/mypy_boto3_cloudwatch-1.44.13-py3-none-any.whl", hash = "sha256:dbc8e7f2104bd120b07450ddd6a39cb8bcdb0401fc200d3beb17375c45a89a3a", size = 52444, upload-time = "2026-11-27T23:28:40.927Z" },
 ]
 
 [[package]]
 name = "mypy-boto3-codecommit"
-version = "1.43.0"
+version = "1.44.0"
 source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/f2/7c/70d6abfef8a2c14e8a679545c6f31bc77ed1bed88d5334d3e9be6437eea2/mypy_boto3_codecommit-1.43.0.tar.gz", hash = "sha256:d20f415928596adf79699bf298400974ab0a8d9852a327bf6018bb2f629ab8fa", size = 40875, upload-time = "2026-04-29T22:58:43.324Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/d5/83/676636ed880a200416531cc84e76ef07dab9dd9213ec3bd8470f5e53835d/mypy_boto3_codecommit-1.44.0.tar.gz", hash = "sha256:f1582e366223bc39c0f32577cac70d088e3578b3ec885aaa07b000202bfcac67", size = 41766, upload-time = "2026-11-10T21:50:42.696Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/46/10/7fe6acb7220cc41bd069ccf15e8e0029b46fe58f012aa7dd3328e3aafc54/mypy_boto3_codecommit-1.43.0-py3-none-any.whl", hash = "sha256:1e28b7052028dee0d2c04acd2a6d3184e72d6ddf19399248e8357a5810098847", size = 45419, upload-time = "2026-04-29T22:58:40.096Z" },
+    { url = "https://files.pythonhosted.org/packages/f8/f2/6e0c4474b9917a431c2c59a94a84104a4c71c57e340952ecd4f85f8438da/mypy_boto3_codecommit-1.44.0-py3-none-any.whl", hash = "sha256:648e462789d4f7213ff6dcf953429f7014db4dcf26f98c83c22a990705849c25", size = 46430, upload-time = "2026-11-10T21:50:40.229Z" },
 ]
 
 [[package]]
