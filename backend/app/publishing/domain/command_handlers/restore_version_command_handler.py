@@ -118,6 +118,8 @@ def handle(
                 stage=version.VersionStage.DEV,
                 region=portf.region,
                 originalAmiId=original_version_entity.originalAmiId,
+                imageSource=original_version_entity.imageSource,
+                marketplaceMetadata=original_version_entity.marketplaceMetadata,
                 status=version.VersionStatus.Creating,
                 scPortfolioId=portf.scPortfolioId,
                 isRecommendedVersion=False,

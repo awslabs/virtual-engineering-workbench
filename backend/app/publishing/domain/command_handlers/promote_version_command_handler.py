@@ -166,6 +166,8 @@ def handle(
                 stage=command.stage.value,
                 region=portf.region,
                 originalAmiId=original_version_entity.originalAmiId,
+                imageSource=original_version_entity.imageSource,
+                marketplaceMetadata=original_version_entity.marketplaceMetadata,
                 imageTag=original_version_entity.imageTag,
                 imageDigest=original_version_entity.imageDigest,
                 status=version.VersionStatus.Creating,
