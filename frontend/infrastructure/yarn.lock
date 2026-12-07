@@ -2901,14 +2901,14 @@ __metadata:
   languageName: node
   linkType: hard
 
-"cognito-at-edge@npm:^1.5.4":
-  version: 1.5.4
-  resolution: "cognito-at-edge@npm:1.5.4"
+"cognito-at-edge@npm:^1.5.5":
+  version: 1.5.5
+  resolution: "cognito-at-edge@npm:1.5.5"
   dependencies:
     aws-jwt-verify: "npm:^2.1.1"
     axios: "npm:^1.6.5"
     pino: "npm:^9.12.0"
-  checksum: 10c0/c6806866affaba9b3ee04247e38083f2a8a8d284c4b9eab1a552f15a49b402a1d41d0449e60eefc3377c83da861c3c2f480a1ae7e22eba85526edd618769f54a
+  checksum: 10c0/6f30f17609e12f2365c1f7e0e0d7ea30816b50e01253cd64adff4c2eab4f06353a591d9f135eef425cafe85d9c5a0e60b3d2189f87093928fa297636f6642aa0
   languageName: node
   linkType: hard
 
@@ -6178,7 +6178,7 @@ __metadata:
     aws-sdk-client-mock: "npm:^4.1.0"
     axios: "npm:^1.21.1"
     cdk-nag: "npm:^2.37.55"
-    cognito-at-edge: "npm:^1.5.4"
+    cognito-at-edge: "npm:^1.5.5"
     constructs: "npm:^10.5.1"
     esbuild: "npm:^0.28.1"
     eslint: "npm:^9.39.3"

@@ -54,7 +54,7 @@
     "aws-cdk-lib": "2.278.0",
     "aws-lambda": "^1.0.7",
     "axios": "^1.21.1",
-    "cognito-at-edge": "^1.5.4",
+    "cognito-at-edge": "^1.5.5",
     "constructs": "^10.5.1",
     "global": "^4.4.0",
     "jsonwebtoken": "^9.0.3",
