@@ -15,16 +15,16 @@ aws-encryption-sdk==4.0.6 \
 aws-lambda-powertools==3.27.0 \
     --hash=sha256:3bd3c3bcd12ddd2d01b9ff2389c2b049bb0e182de017437500e175a4fa72cf5c \
     --hash=sha256:544dc90603f1dc98ec6f75c85b4b4b6b893a6c30af4a86ed1b8e08ec3c3be433
-    # via -r app/shared/requirements.in
+    # via -r requirements.in
 aws-requests-auth==0.4.3 \
     --hash=sha256:33593372018b960a31dbbe236f89421678b885c35f0b6a7abfae35bb77e069b2 \
     --hash=sha256:646bc37d62140ea1c709d20148f5d43197e6bd2d63909eb36fa4bb2345759977
-    # via -r app/shared/requirements.in
+    # via -r requirements.in
 aws-xray-sdk==2.16.0 \
     --hash=sha256:4eb02acb861b83edd8b83603194ed549aaa929106be3f1d57d459983f5107d79 \
     --hash=sha256:d2ae9400654369cbce65f6402276b211afd8fd0931e208e6199a20dc1e01a5da
     # via
-    #   -r app/shared/requirements.in
+    #   -r requirements.in
     #   aws-lambda-powertools
 boto3==1.43.64 \
     --hash=sha256:2b555e63ece57cffb1ab1666fa6c23a0957e61f9d19ea8424d6c884124c3fd98 \
@@ -285,9 +285,7 @@ cryptography==50.0.0 \
     --hash=sha256:f59e38625469987d7ef6d495323c55e7db6c212eaf6112267e0d3b565a2e9c9f \
     --hash=sha256:f89831ef99dd7dd169ab06d63a831adb9e20a87aac6d380266bbda5823349169 \
     --hash=sha256:fd9192b7b70c573d7f214eb1ae35e00d359f6f5e4b27c7e21e30de1fc6204645
-    # via
-    #   --override (workspace)
-    #   aws-encryption-sdk
+    # via aws-encryption-sdk
 decorator==5.3.1 \
     --hash=sha256:4cbcdd55a6efadb9dbea26b858f4fb3264567b52d69ca0d25b721b553f60ea82 \
     --hash=sha256:f47fe6fdbd2edd623ecfe36875d37aba411624e2670dd395dddae1358689bb3c
@@ -311,46 +309,46 @@ jsonpath-ng==1.8.0 \
     --hash=sha256:54252968134b5e549ea5b872f1df1168bd7defe1a52fed5a358c194e1943ddc3 \
     --hash=sha256:b8dde192f8af58d646fc031fac9c99fe4d00326afc4148f1f043c601a8cfe138
     # via aws-lambda-powertools
-mypy-boto3-cloudwatch==1.43.54 \
-    --hash=sha256:835e7212774bb00dda563dd72b0d1495b15b6110e15d7b139190efa06b1e70b2 \
-    --hash=sha256:845fc0b965d9470321420895f299659fa3a5cb01e34fa9421b6ccc0967df61ab
-    # via -r app/shared/requirements.in
+mypy-boto3-cloudwatch==1.44.13 \
+    --hash=sha256:a63ba731ff981baf20646fb68a660e294b169e7cddcf8e5353c19864a5f6cf55 \
+    --hash=sha256:dbc8e7f2104bd120b07450ddd6a39cb8bcdb0401fc200d3beb17375c45a89a3a
+    # via -r requirements.in
 mypy-boto3-dynamodb==1.43.64 \
     --hash=sha256:74f59f05544e7682bd2ee284fea9dc859d6ca5984f60f80c0ac54aa744115ead \
     --hash=sha256:8597ddd7d5f92cf00e7aa0875993e5cf09988f017eef41b94d47c08e7675b5d0
-    # via -r app/shared/requirements.in
+    # via -r requirements.in
 mypy-boto3-lambda==1.43.60 \
     --hash=sha256:bc097cdcb8d4a87e2685551bbaf39e583f1b603b38a6b45c784df83847819971 \
     --hash=sha256:c0f7e6d984c0fc5120966786915ef3012e9ccc9d382de412e0b71f309667851c
-    # via -r app/shared/requirements.in
+    # via -r requirements.in
 mypy-boto3-logs==1.43.62 \
     --hash=sha256:a85d34785ad5de1bb1a32d060db4680020946b2cd17b97c78ee85db5436569a5 \
     --hash=sha256:ec20792160363bb678d5f899ca2c2962d840370eb22e24d2cab81b8c33167583
-    # via -r app/shared/requirements.in
+    # via -r requirements.in
 mypy-boto3-ram==1.43.0 \
     --hash=sha256:ec8455cde0e650cecb71e461cf8dbd47c44a78124441f559f7a1481d099f8784 \
     --hash=sha256:ec9eec8c008b921fbaeb9e366b2621c3f4a46a9f25fbc5a1d0645cc71fd4da97
-    # via -r app/shared/requirements.in
+    # via -r requirements.in
 mypy-boto3-secretsmanager==1.43.0 \
     --hash=sha256:265ee2fddf9d3e42ae39685625fb7861a539110d8e324372847c0e1cbd666b20 \
     --hash=sha256:38415cdecb73dd20e485707a7cf456f6dde54ff4b155e7fb255eb001eb47d5bc
-    # via -r app/shared/requirements.in
+    # via -r requirements.in
 mypy-boto3-ssm==1.43.53 \
     --hash=sha256:d90a5a46e2e5db78ae5354d6cf925be81567704d4d051337feef79b8cfd6d3de \
     --hash=sha256:f20a2f1035a0d58b61647c6f5c883e058152acdccd8a97e7d1916476dc8e7c7b
-    # via -r app/shared/requirements.in
+    # via -r requirements.in
 mypy-boto3-stepfunctions==1.43.7 \
     --hash=sha256:3a0423193f6872d1f9d75eb04611c6a517a30cce5eac4ab18f119a37100971dd \
     --hash=sha256:beee206867dae74e2f1f45055e2ca7c8003f502cd0c5b31dd784129758e61e4e
-    # via -r app/shared/requirements.in
+    # via -r requirements.in
 mypy-boto3-sts==1.43.0 \
     --hash=sha256:7c38cffd0f07ff226d0b8016610bf5fa19bd6fa2a75a04cfdeecba2cabea8a4c \
     --hash=sha256:a7523d0a5c67af3ff814eaa93458087fcf6d389402c50f4bd3c1e82a5ebdd94a
-    # via -r app/shared/requirements.in
+    # via -r requirements.in
 nest-asyncio==1.6.0 \
     --hash=sha256:6f172d5449aca15afd6c646851f4e31e02c598d553a667e38cafa997cfec55fe \
     --hash=sha256:87af6efd6b5e897c81050477ef65c62e2b2f35d51703cae01aff2905b1852e1c
-    # via -r app/shared/requirements.in
+    # via -r requirements.in
 pycparser==3.0 \
     --hash=sha256:600f49d217304a5902ac3c37e1281c9fe94e4d0489de643a9504c5cdfdfc6b29 \
     --hash=sha256:b727414169a36b7d524c1c3e31839a521725078d7b2ff038656844266160a992
@@ -359,7 +357,7 @@ pydantic==2.14.4 \
     --hash=sha256:653a2ad9f6d8858529c77c72717d0ea991d6c6837fe683246b2f4b2bbfc3fadc \
     --hash=sha256:7c19f1d46f8accf55a4617a6116e1ade64840870f397b846a2c53fb9019414ba
     # via
-    #   -r app/shared/requirements.in
+    #   -r requirements.in
     #   aws-lambda-powertools
     #   pydantic-settings
 pydantic-core==2.50.5 \
@@ -522,7 +520,7 @@ requests==2.34.2 \
     # via aws-requests-auth
 retry2==0.9.5 \
     --hash=sha256:f7fee13b1e15d0611c462910a6aa72a8919823988dd0412152bc3719c89a4e55
-    # via -r app/shared/requirements.in
+    # via -r requirements.in
 s3transfer==0.19.2 \
     --hash=sha256:ba0309fd86be3c27dbf78cdd813c13c5e1df16e5874b99d2535ebbdfb9892993 \
     --hash=sha256:d8168eccca828cbb2cd573675333f3bddd254313a9c42494b84c76b539e8ba25
@@ -549,7 +547,6 @@ urllib3==2.8.0 \
     --hash=sha256:0cf3cae568d36aa9576b28dfb35f11328f1cb974ca7647d9475ebb86c75ac6e3 \
     --hash=sha256:63bf2ead4c879426ebf22ef2a781eeb4aa3b4ae798a0435506f8687fd5bb9b63
     # via
-    #   --override (workspace)
     #   botocore
     #   requests
 wrapt==2.3.0 \
