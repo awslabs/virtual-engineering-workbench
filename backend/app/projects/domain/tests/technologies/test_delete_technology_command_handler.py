@@ -14,7 +14,7 @@ def test_can_delete_technology_from_a_project(
         project_id=project_id_value_object.from_str("123"),
         id=tech_id_value_object.from_str("tech-abcde"),
     )
-    (_, projects_query_service_mock, _) = handler_dependencies
+    _, projects_query_service_mock, _ = handler_dependencies
     projects_query_service_mock.list_project_accounts.return_value = None
 
     # ACT
@@ -42,7 +42,7 @@ def test_delete_technology_with_project_account_should_throw_error(
         project_id=project_id_value_object.from_str("123"),
         id=tech_id_value_object.from_str("tech-abcdf"),
     )
-    (_, projects_query_service_mock, _) = handler_dependencies
+    _, projects_query_service_mock, _ = handler_dependencies
     projects_query_service_mock.list_project_accounts.return_value = sample_project_account
 
     # Act and Assert

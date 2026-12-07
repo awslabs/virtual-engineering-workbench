@@ -32,7 +32,7 @@ def test_handle_should_fetch_and_store_account_parameters(
 
     # ASSERT
     mock_parameters_qs.get_parameters_by_path.assert_called_once()
-    (path, boto_cfg) = mock_parameters_qs.get_parameters_by_path.call_args.kwargs.values()
+    path, boto_cfg = mock_parameters_qs.get_parameters_by_path.call_args.kwargs.values()
     assertpy.assert_that(path).is_equal_to("/param/path")
     assertpy.assert_that(boto_cfg.aws_account_id).is_equal_to("123")
     assertpy.assert_that(boto_cfg.aws_region).is_equal_to("us-east-1")

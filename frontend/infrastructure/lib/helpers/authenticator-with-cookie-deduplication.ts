@@ -1,6 +1,28 @@
 import { CloudFrontRequestEvent, CloudFrontRequestResult } from 'aws-lambda';
 import { AuthenticatorInterface } from 'cognito-at-edge';
-import { Cookies, Cookie } from 'cognito-at-edge/dist/util/cookie';
+
+interface Cookie {
+  name: string,
+  value: string,
+}
+
+// cognito-at-edge does not export its cookie helpers publicly; same RFC 6265 behaviour kept here.
+const decodeUriSequences = (str: string) => str.replace(/(?:%[\dA-Fa-f]{2})+/gu, decodeURIComponent);
+
+const encodeName = (str: string) => str
+  .replace(/[^\x21\x23\x24\x26\x27\x2A\x2B\x2D\x2E\x30-\x39\x41-\x5A\x5E-\x7A\x7C\x7E]+/gu, encodeURIComponent)
+  .replace(/[()]/gu, s => `%${s.charCodeAt(0).toString(16).toUpperCase()}`);
+
+const parseCookies = (cookiesString: string): Cookie[] => cookiesString
+  .split(';')
+  .filter(c => c.includes('='))
+  .map(c => {
+    const i = c.indexOf('=');
+    return { name: decodeUriSequences(c.substring(0, i).trim()), value: decodeUriSequences(c.substring(i + 1).trim()) };
+  });
+
+const serializeExpiredCookie = (name: string, expires: Date) =>
+  [`${encodeName(name)}=`, 'Path=/', `Expires=${expires.toUTCString()}`, 'Secure'].join('; ');
 
 interface AuthenticatorWithCookieDeduplicationProps {
   userPoolAppId: string,
@@ -48,11 +70,7 @@ class AuthenticatorWithCookieDeduplication implements AuthenticatorInterface {
             // eslint-disable-next-line @typescript-eslint/naming-convention
             'set-cookie': cookiesToReset.map(x => ({
               key: 'Set-Cookie',
-              value: Cookies.serialize(x.name, '', {
-                expires: new Date(Date.now() - 864e+5),
-                secure: true,
-                path: '/'
-              })
+              value: serializeExpiredCookie(x.name, new Date(Date.now() - 864e+5))
             }))
           },
         };
@@ -66,7 +84,7 @@ class AuthenticatorWithCookieDeduplication implements AuthenticatorInterface {
     key?: string | undefined,
     value: string,
   }>) {
-    const cookies = cookieHeader.flatMap(h => Cookies.parse(h.value));
+    const cookies = cookieHeader.flatMap(h => parseCookies(h.value));
 
     const cookiesToReset = [
       ...this._getIdTokenCookiesToReset(cookies),

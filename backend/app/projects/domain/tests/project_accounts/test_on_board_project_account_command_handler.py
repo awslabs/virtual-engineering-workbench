@@ -13,7 +13,7 @@ def test_on_board_project_account_when_account_is_not_associated_should_publish_
 ):
     # ARRANGE
     cmd = mock_on_board_project_account_command
-    (_, projects_query_service_mock, message_bus_mock) = handler_dependencies
+    _, projects_query_service_mock, message_bus_mock = handler_dependencies
 
     projects_query_service_mock.get_project_by_id.return_value = sample_project
     projects_query_service_mock.list_project_accounts.return_value = []
@@ -65,7 +65,7 @@ def test_can_onboard_new_account_to_existing_project(
 ):
     # ARRANGE
     cmd = mock_on_board_project_account_command
-    (_, projects_query_service_mock, message_bus_mock) = handler_dependencies
+    _, projects_query_service_mock, message_bus_mock = handler_dependencies
 
     projects_query_service_mock.get_project_by_id.return_value = sample_project
     projects_query_service_mock.list_project_accounts.return_value = []
@@ -104,7 +104,7 @@ def test_can_not_onboard_duplicate_stage_for_project_account_type_and_region(
 ):
     # ARRANGE
     cmd = mock_on_board_project_account_command
-    (_, projects_query_service_mock, message_bus_mock) = handler_dependencies
+    _, projects_query_service_mock, message_bus_mock = handler_dependencies
 
     projects_query_service_mock.get_project_by_id.return_value = sample_project
     projects_query_service_mock.list_project_accounts.return_value = [sample_project_account]
@@ -143,7 +143,7 @@ def test_can_onboard_to_another_region(
 ):
     # ARRANGE
     cmd = on_board_project_account_different_region_command
-    (_, projects_query_service_mock, message_bus_mock) = handler_dependencies
+    _, projects_query_service_mock, message_bus_mock = handler_dependencies
 
     projects_query_service_mock.get_project_by_id.return_value = sample_project
     projects_query_service_mock.list_project_accounts.return_value = [sample_project_account]
@@ -171,7 +171,7 @@ def test_on_board_project_account_when_project_does_not_exist_should_not_associa
 ):
     # ARRANGE
     cmd = mock_on_board_project_account_command
-    (_, projects_query_service_mock, message_bus_mock) = handler_dependencies
+    _, projects_query_service_mock, message_bus_mock = handler_dependencies
 
     projects_query_service_mock.get_project_by_id.return_value = None
     projects_query_service_mock.list_project_accounts_by_aws_account.return_value = []
@@ -199,7 +199,7 @@ def test_on_board_project_account_when_account_on_boarded_should_not_on_board(
 ):
     # ARRANGE
     cmd = mock_on_board_project_account_command
-    (_, projects_query_service_mock, message_bus_mock) = handler_dependencies
+    _, projects_query_service_mock, message_bus_mock = handler_dependencies
 
     projects_query_service_mock.get_project_by_id.return_value = sample_project
     projects_query_service_mock.list_project_accounts_by_aws_account.return_value = [sample_project_account]
