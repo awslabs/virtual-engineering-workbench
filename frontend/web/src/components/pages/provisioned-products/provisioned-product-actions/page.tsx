@@ -36,6 +36,7 @@ import { CopyText } from '../../shared/index.ts';
 import { LoginConfig } from './provisioned-product-login-types';
 
 const EMPTY_COUNT = 0;
+const CONNECTION_CHOICE_HEADER = 'Select your network and connection type';
 
 
 function provisionedProductLogin({
@@ -102,7 +103,7 @@ function provisionedProductLogin({
           handleConfirm();
         }}
         onCancel={() => setLoginPromptVisible(false)}
-        headerText={i18n.loginPromptHeader}
+        headerText={enabledLoginOptions.length ? CONNECTION_CHOICE_HEADER : i18n.loginPromptHeader}
         content={
           <>
             <SpaceBetween size="l">
@@ -224,8 +225,6 @@ function provisionedProductLogin({
     if (!enabledLoginOptions.length) {
       return <Alert type="info">{i18n.loginNoConnectionOptions}</Alert>;
     }
-    i18n.loginPromptHeader = 'Select your network and connection type';
-
     return (
       <FormField description={i18n.loginConnectionChoiceDescription}>
         <RadioGroup
