@@ -36,7 +36,6 @@ import { CopyText } from '../../shared/index.ts';
 import { LoginConfig } from './provisioned-product-login-types';
 
 const EMPTY_COUNT = 0;
-const CONNECTION_CHOICE_HEADER = 'Select your network and connection type';
 
 
 function provisionedProductLogin({
@@ -103,7 +102,7 @@ function provisionedProductLogin({
           handleConfirm();
         }}
         onCancel={() => setLoginPromptVisible(false)}
-        headerText={enabledLoginOptions.length ? CONNECTION_CHOICE_HEADER : i18n.loginPromptHeader}
+        headerText={enabledLoginOptions.length ? i18n.loginConnectionChoiceHeader : i18n.loginPromptHeader}
         content={
           <>
             <SpaceBetween size="l">
