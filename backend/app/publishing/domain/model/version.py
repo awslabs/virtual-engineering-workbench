@@ -161,3 +161,29 @@ class Version(unit_of_work.Entity):
     lastUpdateDate: str = Field(..., title="lastUpdateDate")
     createdBy: str = Field(..., title="createdBy")
     lastUpdatedBy: str = Field(..., title="lastUpdatedBy")
+
+
+# Fields that belong to one distribution of a version in one account, set while
+# that distribution is published, shared or retired. A new distribution never
+# takes them from the one it was made from.
+DISTRIBUTION_STATE_FIELDS = frozenset(
+    {
+        "copiedAmiId",
+        "scProductId",
+        "scProvisioningArtifactId",
+        "templateLocation",
+        "parameters",
+        "metadata",
+        "retireReason",
+        "statusReason",
+    }
+)
+
+
+def new_distribution(source: Version, **changes) -> Version:
+    """A new distribution of the source version, for example in another account or stage.
+
+    Every field is taken from the source unless it is per-distribution state or
+    is given in changes, so a field added to Version later is carried by default.
+    """
+    return Version(**{**source.model_dump(exclude=DISTRIBUTION_STATE_FIELDS), **changes})
