@@ -4,6 +4,7 @@ const ONE_ITEM_COUNT = 1;
 
 export const i18n = {
   loginPromptHeader: 'Select your network',
+  loginConnectionChoiceHeader: 'Select your network and connection type',
   betaUserPromptContent: 'This is a testing environment and not intended for production data. ' +
     'Please refrain from uploading proprietary intellectual property to the provisioned products.',
   loginPromptCancel: 'Cancel',
