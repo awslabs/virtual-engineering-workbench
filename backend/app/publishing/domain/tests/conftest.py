@@ -398,3 +398,61 @@ def get_test_create_license_grant_command():
         )
 
     return _get_test_create_license_grant_command
+
+
+@pytest.fixture
+def fully_populated_version():
+    """A version with every optional field set, so a copy that drops a field shows up as a difference."""
+
+    def _fully_populated_version(source: version.Version) -> version.Version:
+        return version.Version.model_validate(
+            {
+                **source.model_dump(),
+                "accountId": "acc-source",
+                "versionDescription": "source description",
+                "originalAmiId": "ami-source",
+                "copiedAmiId": "ami-copied-in-source-account",
+                "imageTag": "source-tag",
+                "imageDigest": "sha256:source",
+                "scProductId": "prod-sc-source",
+                "scProvisioningArtifactId": "pa-source",
+                "draftTemplateLocation": "source/draft.yml",
+                "templateLocation": "source/template.yml",
+                "retireReason": "source retire reason",
+                "statusReason": "source status reason",
+                "restoredFromVersionName": "0.9.0",
+                "parameters": [version.VersionParameter(parameterKey="InstanceType", defaultValue="m7i.large")],
+                "metadata": {"source": version.ProductVersionMetadataItem(label="Source", value=["x"])},
+                "osVersion": "Ubuntu 24",
+                "platform": "Linux",
+                "architecture": "x86_64",
+                "integrations": ["source-integration"],
+                "imageSource": "MARKETPLACE_PRODUCT",
+                "marketplaceMetadata": {
+                    "productCode": "abc123def456ghi",
+                    "subscriptionOwnership": "VEW_MANAGED",
+                    "licenseConfigurationArn": "arn:aws:license-manager:us-east-1:123456789012:license:l-abc123",
+                    "homeRegion": "us-east-1",
+                    "licenseGrantAllowed": True,
+                    "regionalAmiIds": {"us-east-1": "ami-seller-us", "eu-west-1": "ami-seller-eu"},
+                },
+            }
+        )
+
+    return _fully_populated_version
+
+
+@pytest.fixture
+def assert_carried_over():
+    """Every field of a new distribution equals the source, except per-distribution state and `changed`."""
+
+    def _assert_carried_over(new: version.Version, source: version.Version, changed: set[str]) -> None:
+        for name in version.Version.model_fields:
+            if name in changed:
+                continue
+            if name in version.DISTRIBUTION_STATE_FIELDS:
+                assert getattr(new, name) == version.Version.model_fields[name].default, f"{name} was copied"
+            else:
+                assert getattr(new, name) == getattr(source, name), f"{name} was not carried over"
+
+    return _assert_carried_over

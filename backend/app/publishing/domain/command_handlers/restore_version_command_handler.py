@@ -104,26 +104,23 @@ def handle(
     with uow:
         for portf in dev_portfolios:
             current_time = datetime.now(timezone.utc).isoformat()
-            version_entity = version.Version(
+            version_entity = version.new_distribution(
+                original_version_entity,
                 projectId=cmd.projectId.value,
                 productId=cmd.productId.value,
                 technologyId=product_entity.technologyId,
                 versionId=new_version_id,
                 versionName=restored_version_name,
-                versionDescription=original_version_entity.versionDescription,
                 versionType=version.VersionType.Restored.text,
                 draftTemplateLocation=template_path,
                 awsAccountId=portf.awsAccountId,
                 accountId=portf.accountId,
                 stage=version.VersionStage.DEV,
                 region=portf.region,
-                originalAmiId=original_version_entity.originalAmiId,
                 status=version.VersionStatus.Creating,
                 scPortfolioId=portf.scPortfolioId,
                 isRecommendedVersion=False,
                 restoredFromVersionName=original_version_entity.versionName,
-                componentVersionDetails=original_version_entity.componentVersionDetails,
-                osVersion=original_version_entity.osVersion,
                 createDate=current_time,
                 lastUpdateDate=current_time,
                 createdBy=cmd.restoredBy.value,
