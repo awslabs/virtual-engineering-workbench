@@ -19,8 +19,10 @@ Metadata:
   ParameterMetadata:
     InstanceType:
       OptionLabels:
-        m8i.xlarge: "General purpose: 4 vCPU, 16.0 GiB RAM"
+        m7i.xlarge: "General purpose: 4 vCPU, 16.0 GiB RAM"
+        m8i.xlarge: "General purpose: 4 vCPU, 16.0 GiB RAM, newer generation"
       OptionWarnings:
+        m7i.xlarge: "The selected virtual target type is only for testing purposes and may be too slow for actual work."
         m8i.xlarge: "The selected virtual target type is only for testing purposes and may be too slow for actual work."
     VolumeSize:
       OptionLabels:
@@ -38,8 +40,8 @@ Outputs:
 Parameters:
   # Modify both the AllowedValues and Default accordingly to the product requirements
   InstanceType:
-    AllowedValues: ["m8i.xlarge"]
-    Default: "m8i.xlarge"
+    AllowedValues: ["m7i.xlarge", "m8i.xlarge"]
+    Default: "m7i.xlarge"
     Description: Amazon EC2 Instance Type
     Type: String
   SubnetId:
