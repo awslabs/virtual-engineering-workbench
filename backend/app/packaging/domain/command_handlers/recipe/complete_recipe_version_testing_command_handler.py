@@ -1,6 +1,7 @@
 from app.packaging.domain.commands.recipe import complete_recipe_version_testing_command
 from app.packaging.domain.exceptions import domain_exception
 from app.packaging.domain.model.recipe import recipe_version, recipe_version_test_execution
+from app.packaging.domain.model.shared import version_test_failure
 from app.packaging.domain.ports import (
     recipe_query_service,
     recipe_version_test_execution_query_service,
@@ -51,6 +52,11 @@ def handle(
                 recipe_version.RecipeVersionStatus.Validated
                 if test_status == recipe_version_test_execution.RecipeVersionTestExecutionStatus.Success
                 else recipe_version.RecipeVersionStatus.Failed
+            ),
+            statusReason=(
+                None
+                if test_status == recipe_version_test_execution.RecipeVersionTestExecutionStatus.Success
+                else version_test_failure.failure_reason(command.error) or version_test_failure.TEST_COMMANDS_FAILED
             ),
         )
         uow.commit()

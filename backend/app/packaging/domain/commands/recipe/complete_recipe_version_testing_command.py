@@ -12,3 +12,4 @@ class CompleteRecipeVersionTestingCommand(command_bus.Command):
     recipeId: recipe_id_value_object.RecipeIdValueObject
     recipeVersionId: recipe_version_id_value_object.RecipeVersionIdValueObject
     testExecutionId: recipe_version_test_execution_id_value_object.RecipeVersionTestExecutionIdValueObject
+    error: dict | None = None

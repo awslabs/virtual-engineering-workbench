@@ -5,6 +5,7 @@ from app.packaging.domain.command_handlers.component import complete_component_v
 from app.packaging.domain.commands.component import complete_component_version_testing_command
 from app.packaging.domain.events.recipe import recipe_version_update_on_component_update_requested
 from app.packaging.domain.model.component import component_version, component_version_test_execution
+from app.packaging.domain.model.shared import version_test_failure
 from app.packaging.domain.value_objects.component import component_id_value_object
 from app.packaging.domain.value_objects.component_version import component_version_id_value_object
 from app.packaging.domain.value_objects.component_version_test_execution import (
@@ -147,6 +148,7 @@ def test_handle_should_successfully_complete_component_version_testing(
             componentVersionId=complete_component_version_testing_command_mock.componentVersionId.value,
         ),
         status=component_version.ComponentVersionStatus.Validated,
+        statusReason=None,
     )
     uow_mock.commit.assert_called()
     message_bus_mock.publish.assert_called_once_with(
@@ -245,4 +247,5 @@ def test_handle_should_set_component_version_status_to_failed_if_testing_fails(
             componentVersionId=complete_component_version_testing_command_mock.componentVersionId.value,
         ),
         status=component_version.ComponentVersionStatus.Failed,
+        statusReason=version_test_failure.TEST_COMMANDS_FAILED,
     )

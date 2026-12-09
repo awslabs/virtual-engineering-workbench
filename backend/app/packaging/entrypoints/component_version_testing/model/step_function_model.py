@@ -71,6 +71,7 @@ class CompleteComponentVersionTestRequest(BaseModel):
     component_id: str = Field(..., alias="componentId")
     component_version_id: str = Field(..., alias="componentVersionId")
     test_execution_id: str = Field(..., alias="testExecutionId")
+    error: dict | None = Field(None, alias="error")
 
 
 class CompleteComponentVersionTestResponse(BaseModel):

@@ -7,6 +7,7 @@ export const i18n = {
   detailsComponentId: 'Component ID',
   detailsVersionId: 'Version ID',
   detailsStatus: 'Status',
+  detailsStatusReason: 'Why the test failed',
   detailsAuthor: 'Author',
   detailsLastContributor: 'Last contributor',
   detailsLastUpdate: 'Last update',

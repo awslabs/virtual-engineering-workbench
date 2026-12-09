@@ -73,6 +73,7 @@ class CompleteRecipeVersionTestRequest(BaseModel):
     recipe_id: str = Field(..., alias="recipeId")
     recipe_version_id: str = Field(..., alias="recipeVersionId")
     test_execution_id: str = Field(..., alias="testExecutionId")
+    error: dict | None = Field(None, alias="error")
 
 
 class CompleteRecipeVersionTestResponse(BaseModel):

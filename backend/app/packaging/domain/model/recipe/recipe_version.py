@@ -66,6 +66,7 @@ class RecipeVersion(unit_of_work.Entity):
     recipeVersionName: str = Field(..., title="RecipeVersionName")
     recipeVersionVolumeSize: str = Field(..., title="RecipeVersionVolumeSize")
     status: RecipeVersionStatus = Field(..., title="Status")
+    statusReason: typing.Optional[str] = Field(None, title="StatusReason")
     recipeVersionArn: typing.Optional[str] = Field(None, title="RecipeVersionArn")
     recipeVersionComponentArn: typing.Optional[str] = Field(None, title="RecipeVersionComponentArn")
     createDate: str = Field(..., title="CreateDate")

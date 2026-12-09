@@ -141,6 +141,7 @@ def handle_complete_component_version_test_action(event: step_function_model.Com
         componentId=component_id_value_object.from_str(event.component_id),
         componentVersionId=component_version_id_value_object.from_str(event.component_version_id),
         testExecutionId=component_version_test_execution_id_value_object.from_str(event.test_execution_id),
+        error=event.error,
     )
 
     component_version_test_status = dependencies.command_bus.handle(command)

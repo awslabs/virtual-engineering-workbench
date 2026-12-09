@@ -838,6 +838,11 @@ class RecipeVersion(BaseModel):
         description="Status of the Recipe Version (CREATING/CREATED/TESTING/VALIDATED/UPDATING/RELEASED/RETIRED/FAILED)",
         title="Status",
     )
+    statusReason: Optional[str] = Field(
+        None,
+        description="Why the last test of this version failed; absent when it passed or has not run",
+        title="StatusReason",
+    )
     createDate: str = Field(..., description="Create Date", title="CreateDate")
     createdBy: str = Field(..., description="Created By", title="CreatedBy")
     lastUpdateDate: str = Field(..., description="Last Update Date", title="LastUpdateDate")
@@ -926,6 +931,11 @@ class ComponentVersion(BaseModel):
         ...,
         description="Status of the component version (CREATING/CREATED/TESTING/VALIDATED/UPDATING/RELEASED/RETIRED/FAILED)",
         title="Status",
+    )
+    statusReason: Optional[str] = Field(
+        None,
+        description="Why the last test of this version failed; absent when it passed or has not run",
+        title="StatusReason",
     )
     createDate: str = Field(..., description="Create Date", title="CreateDate")
     createdBy: str = Field(..., description="Created By", title="CreatedBy")
