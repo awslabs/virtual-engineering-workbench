@@ -83,7 +83,7 @@ export class LambdaEdgeMonitoring extends Construct {
     });
 
     const func = new lambda_node.NodejsFunction(this, 'handler', {
-      runtime: lambda.Runtime.NODEJS_24_X,
+      runtime: lambda.Runtime.NODEJS_26_X,
       timeout: Duration.seconds(30),
       memorySize: 256,
       reservedConcurrentExecutions: 1,

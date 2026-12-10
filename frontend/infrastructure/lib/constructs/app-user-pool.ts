@@ -244,7 +244,7 @@ export class WebUserPool extends Construct {
   withPostAuthenticationLogging(): WebUserPool {
     const functionName = `${this._appName}-user-pool-post-authentication`;
     const triggerLambda = new lambda_node.NodejsFunction(this, 'post-authentication-trigger', {
-      runtime: lambda.Runtime.NODEJS_24_X,
+      runtime: lambda.Runtime.NODEJS_26_X,
       environment: {
         POWERTOOLS_SERVICE_NAME: functionName, // eslint-disable-line
         LOG_LEVEL: this._environment.toLocaleLowerCase() === 'prod' ? 'INFO' : 'DEBUG', // eslint-disable-line
