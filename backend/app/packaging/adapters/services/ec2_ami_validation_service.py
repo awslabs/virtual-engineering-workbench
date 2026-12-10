@@ -77,6 +77,14 @@ class Ec2AmiValidationService(AmiValidationService):
             region=self._region,
             blockDeviceMappings=img.get("BlockDeviceMappings", []),
             productCodes=img.get("ProductCodes", []),
+            rootVolumeSizeGb=next(
+                (
+                    bdm["Ebs"].get("VolumeSize")
+                    for bdm in img.get("BlockDeviceMappings", [])
+                    if bdm.get("DeviceName") == img.get("RootDeviceName") and "Ebs" in bdm
+                ),
+                None,
+            ),
         )
 
     def describe_image(self, ami_id: str) -> AmiDescription:

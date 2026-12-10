@@ -25,12 +25,14 @@ def _build_additional_attributes(
     command: create_version_command.CreateVersionCommand,
     product_entity: product.Product,
     amis_qry_srv: amis_query_service.AMIsQueryService,
+    parameters: list[version.VersionParameter] | None,
 ) -> dict:
     if product_entity.productType == product.ProductType.Container:
         return {"imageTag": command.imageTag.value, "imageDigest": command.imageDigest.value}
     ami = amis_qry_srv.get_ami(command.amiId.value)
     if not ami:
         raise domain_exception.DomainException(f"AMI {command.amiId.value} not found")
+    ami.check_volume_size(parameters)
     attrs = {
         "originalAmiId": command.amiId.value,
         "componentVersionDetails": ami.componentVersionDetails,
@@ -158,13 +160,13 @@ def handle(
     if not is_valid:
         raise domain_exception.DomainException(f"The template is invalid: {error_message}")
 
+    additional_attributes = _build_additional_attributes(command, product_entity, amis_qry_srv, parameters)
+
     template_file_name = template_query_service.get_default_template_file_name(
         product_type=product_type_value_object.from_str(product_entity.productType.value), is_draft=True
     )
     template_path = f"{command.productId.value}/{version_id}/{template_file_name}"
     file_service.put_template(template_path=template_path, content=command.versionTemplateDefinition.value.encode())
-
-    additional_attributes = _build_additional_attributes(command, product_entity, amis_qry_srv)
 
     for portf in fetched_dev_portfolios:
         current_time = datetime.now(timezone.utc).isoformat()

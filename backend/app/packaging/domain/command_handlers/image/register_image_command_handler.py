@@ -216,6 +216,7 @@ def __publish_registration_events(
             createDate=current_time,
             integrations=recipe_version_entity.recipeVersionIntegrations or [],
             marketplaceMetadata=parent_image_marketplace_metadata,
+            rootVolumeSizeGb=int(recipe_version_entity.recipeVersionVolumeSize),
         )
     )
 

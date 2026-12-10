@@ -521,3 +521,51 @@ def test_handle_should_update_version_if_ami_has_no_components_details(
             product_type="WORKBENCH",
         )
     )
+
+
+@pytest.mark.parametrize(
+    "previous_release_name,version_type",
+    (("1.2.3-rc.1", version.VersionType.ReleaseCandidate.text),),
+)
+def test_handle_should_refuse_a_volume_size_below_the_ami_root_volume(
+    previous_release_name,
+    version_type,
+    version_query_service_mock,
+    stack_service_mock,
+    amis_query_service_mock,
+    get_test_ami,
+    file_service_mock,
+    template_service_mock,
+    message_bus_mock,
+    mock_unit_of_work,
+    get_product,
+    mock_command,
+    mock_version_repo,
+    mock_products_repo,
+):
+    # ARRANGE
+    mock_products_repo.get.return_value = get_product()
+    stack_service_mock.validate_template.return_value = (
+        True,
+        [version.VersionParameter(parameterKey="VolumeSize", defaultValue="50")],
+        None,
+    )
+    amis_query_service_mock.get_ami.return_value = get_test_ami().model_copy(update={"rootVolumeSizeGb": 100})
+
+    # ACT & ASSERT
+    with pytest.raises(domain_exception.DomainException) as e:
+        update_version_command_handler.handle(
+            command=mock_command(),
+            uow=mock_unit_of_work,
+            message_bus=message_bus_mock,
+            version_qry_srv=version_query_service_mock,
+            stack_srv=stack_service_mock,
+            amis_qry_srv=amis_query_service_mock,
+            file_service=file_service_mock,
+            template_query_service=template_service_mock,
+        )
+
+    assertpy.assert_that(str(e.value)).contains("offers 50 GB", "needs at least 100 GB")
+    file_service_mock.put_template.assert_not_called()
+    mock_version_repo.update_attributes.assert_not_called()
+    message_bus_mock.publish.assert_not_called()

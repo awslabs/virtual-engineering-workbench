@@ -52,6 +52,7 @@ def handle_image_registration_completed_event(
         architecture=event.architecture,
         integrations=event.integrations,
         marketplaceMetadata=event.marketplace_metadata,
+        rootVolumeSizeGb=event.root_volume_size_gb,
     )
 
     dependencies.update_ami_read_model_event_handler(new_ami, event.retired_ami_ids)
@@ -86,6 +87,7 @@ def handle_image_imported_event(event: image_imported.ImageImported):
         integrations=[],
         imageSource=event.imageSource,
         marketplaceMetadata=event.marketplaceMetadata,
+        rootVolumeSizeGb=event.rootVolumeSizeGb,
     )
     dependencies.update_ami_read_model_event_handler(new_ami, [])
 

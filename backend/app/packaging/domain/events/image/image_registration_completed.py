@@ -20,6 +20,7 @@ class ImageRegistrationCompleted(message_bus.Message):
     platform: str = Field(..., title="platform")
     architecture: str = Field(..., title="architecture")
     integrations: list[str] = Field([], title="integrations")
+    rootVolumeSizeGb: Optional[int] = Field(None, title="rootVolumeSizeGb")
     createDate: str = Field(..., title="createDate")
     # License data when the image was built on an AWS Marketplace AMI.
     marketplaceMetadata: Optional[dict] = Field(None, title="marketplaceMetadata")

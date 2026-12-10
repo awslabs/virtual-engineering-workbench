@@ -78,3 +78,29 @@ def test_should_validate_marketplace_product_code_with_pydantic_parsing(mock_mot
     ami_id = GlobalVariables.TEST_AMI_ID.value
     result = get_ami_validation_srv.validate_marketplace_product_code(ami_id, product_code)
     assertpy.assert_that(result).is_true()
+
+
+def test_should_describe_the_root_volume_size_from_the_root_device(mock_moto_calls, get_ami_validation_srv):
+    # ARRANGE
+    ami_id = GlobalVariables.TEST_AMI_ID.value
+    mock_moto_calls["DescribeImages"].return_value = {
+        "Images": [
+            {
+                "ImageId": ami_id,
+                "State": "available",
+                "OwnerId": GlobalVariables.TEST_IMAGE_OWNER_ID.value,
+                "RootDeviceName": "/dev/sda1",
+                "BlockDeviceMappings": [
+                    {"DeviceName": "/dev/sdb", "Ebs": {"VolumeSize": 500}},
+                    {"DeviceName": "/dev/sda1", "Ebs": {"VolumeSize": 100}},
+                    {"DeviceName": "/dev/sdc", "VirtualName": "ephemeral0"},
+                ],
+            }
+        ]
+    }
+
+    # ACT
+    result = get_ami_validation_srv.describe_image(ami_id)
+
+    # ASSERT
+    assertpy.assert_that(result.rootVolumeSizeGb).is_equal_to(100)

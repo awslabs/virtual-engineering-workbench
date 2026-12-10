@@ -33,11 +33,11 @@ def handle(
     # Validate template and calculate new version name
     new_version_name, parameters = __validate_and_generate_version(command, stack_srv, fetched_version_distributions)
 
+    # Determine additional attributes; this refuses a bad AMI or VolumeSize, so it runs before the upload
+    additional_attributes = __prepare_additional_attributes(command, product_entity, amis_qry_srv, parameters)
+
     # Upload template
     template_path = __upload_template(command, file_service, template_query_service, product_entity)
-
-    # Determine additional attributes
-    additional_attributes = __prepare_additional_attributes(command, product_entity, amis_qry_srv)
 
     # Update version and publish event
     __update_version(
@@ -103,7 +103,7 @@ def __upload_template(command, file_service, template_query_service, product_ent
     return template_path
 
 
-def __prepare_additional_attributes(command, product_entity, amis_qry_srv):
+def __prepare_additional_attributes(command, product_entity, amis_qry_srv, parameters):
     additional_attributes = {}
     if product_entity.productType == product.ProductType.Container:
         additional_attributes["imageTag"] = command.imageTag.value
@@ -112,6 +112,7 @@ def __prepare_additional_attributes(command, product_entity, amis_qry_srv):
         ami = amis_qry_srv.get_ami(command.amiId.value)
         if not ami:
             raise domain_exception.DomainException(f"AMI {command.amiId.value} not found")
+        ami.check_volume_size(parameters)
         additional_attributes["originalAmiId"] = command.amiId.value
         additional_attributes["componentVersionDetails"] = (
             [

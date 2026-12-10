@@ -507,3 +507,31 @@ def test_handle_should_record_the_agreement_of_a_product_coded_aws_published_ami
     added = uow_mock.get_repository.return_value.add.call_args.args[0]
     assertpy.assert_that(added.marketplaceMetadata["productCode"]).is_equal_to("pc-rhel")
     assertpy.assert_that(added.marketplaceMetadata["agreementId"]).is_equal_to("agmt-rhel")
+
+
+def test_handle_should_send_the_root_volume_size_on_the_imported_event(
+    ami_validation_service_mock,
+    uow_mock,
+    message_bus_mock,
+    image_query_service_mock,
+    get_test_ami_description,
+    get_test_import_image_command,
+):
+    # ARRANGE
+    ami_validation_service_mock.describe_image.return_value = get_test_ami_description().model_copy(
+        update={"rootVolumeSizeGb": 100}
+    )
+    image_query_service_mock.get_images_by_image_upstream_id.return_value = []
+
+    # ACT
+    _call_handle(
+        get_test_import_image_command(),
+        uow_mock,
+        ami_validation_service_mock,
+        image_query_service_mock,
+        message_bus_mock,
+    )
+
+    # ASSERT
+    event = message_bus_mock.publish.call_args.args[0]
+    assertpy.assert_that(event.rootVolumeSizeGb).is_equal_to(100)
