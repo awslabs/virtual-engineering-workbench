@@ -155,6 +155,12 @@ jobs:
         working-directory: frontend/infrastructure
         run: yarn build
 
+      - name: Synth (cdk-nag)
+        working-directory: frontend/infrastructure
+        # Public deployment with placeholder context: no AWS account or VPC lookup.
+        # cdk-nag errors (e.g. AwsSolutions-L1) fail the synth.
+        run: yarn cdk synth --quiet --output "$RUNNER_TEMP/cdk.out" -c account=111111111111 -c region=us-east-1 -c environment=dev
+
   iac-scan:
     name: IaC scan (checkov)
     runs-on: ubuntu-latest
