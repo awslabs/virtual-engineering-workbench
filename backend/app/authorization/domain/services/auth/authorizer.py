@@ -43,6 +43,10 @@ class AuthorizationRequest(BaseModel):
     resource: str = Field(...)
 
 
+class TokenExpiredError(Exception):
+    """The bearer token has expired. Clients can recover by refreshing it, so it maps to a 401, not a deny."""
+
+
 class AuthorizerStep(ABC):
 
     @abstractmethod
@@ -75,32 +79,15 @@ class Authorizer:
     def authorize(self, auth_req: AuthorizationRequest):
 
         if not (api_auth_cfg := self.__api_config_provider(auth_req.api_id)):
-            return self.__generate_iam_policy(principalId="me", effect=AuthorizationDecision.DENY, resource="*")
+            return self.__deny()
 
         auth_context = AuthorizationContext(
             api_auth_cfg=api_auth_cfg,
             project_scoped_bounded_contexts=self.__project_scoped_bounded_contexts,
         )
 
-        for authorization_step in self.__authorization_steps:
-            try:
-                if not authorization_step.invoke(request=auth_req, context=auth_context):
-                    return self.__generate_iam_policy(principalId="me", effect=AuthorizationDecision.DENY, resource="*")
-            except Exception:
-                self.__logger.exception("Authorization step failed")
-                return self.__generate_iam_policy(principalId="me", effect=AuthorizationDecision.DENY, resource="*")
-
-        if not auth_context.user_name:
-            return self.__generate_iam_policy(principalId="me", effect=AuthorizationDecision.DENY, resource="*")
-
-        stages = set()
-        if auth_context.roles and self.__stage_access_config:
-            stages = {
-                stage
-                for role in auth_context.roles
-                if role in self.__stage_access_config
-                for stage in self.__stage_access_config[role]
-            }
+        if not self.__run_steps(auth_req, auth_context) or not auth_context.user_name:
+            return self.__deny()
 
         return self.__generate_iam_policy(
             principalId=auth_context.user_name.upper(),
@@ -109,11 +96,37 @@ class Authorizer:
             context={
                 "userName": auth_context.user_name.upper(),
                 "userEmail": auth_context.user_email,
-                "stages": json.dumps(sorted(list(stages))),
+                "stages": json.dumps(sorted(list(self.__allowed_stages(auth_context)))),
                 "userRoles": json.dumps(sorted(auth_context.roles or [])),
                 "userDomains": json.dumps(sorted(auth_context.domains or [])),
             },
         )
+
+    def __deny(self) -> dict:
+        return self.__generate_iam_policy(principalId="me", effect=AuthorizationDecision.DENY, resource="*")
+
+    def __run_steps(self, auth_req: AuthorizationRequest, auth_context: AuthorizationContext) -> bool:
+        for authorization_step in self.__authorization_steps:
+            try:
+                if not authorization_step.invoke(request=auth_req, context=auth_context):
+                    return False
+            except TokenExpiredError:
+                self.__metrics.add_metric(name="UserUnauthenticated", unit=MetricUnit.Count, value=1)
+                raise
+            except Exception:
+                self.__logger.exception("Authorization step failed")
+                return False
+        return True
+
+    def __allowed_stages(self, auth_context: AuthorizationContext) -> set:
+        if not (auth_context.roles and self.__stage_access_config):
+            return set()
+        return {
+            stage
+            for role in auth_context.roles
+            if role in self.__stage_access_config
+            for stage in self.__stage_access_config[role]
+        }
 
     def __generate_iam_policy(
         self, principalId: str, effect: AuthorizationDecision, resource: str, context: dict[str, str] | None = None
