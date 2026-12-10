@@ -349,7 +349,7 @@ export class AppElb extends Construct {
     );
 
     this._albLambdaTarget = new lambda_nodejs.NodejsFunction(this, 'alb-target', {
-      runtime: lambda.Runtime.NODEJS_24_X,
+      runtime: lambda.Runtime.NODEJS_26_X,
       environment: {
         APP_BUCKET_NAME: this._frontendS3Bucket.bucketName,
         DOMAIN_NAME: this._domainName,

@@ -189,7 +189,7 @@ export class AppCdn extends Construct {
     const hashPrefix = assetHash.substring(0, 5);
     const defaultRefreshTokenTimeOutLambdaAtEdge = 5;
     this._lambdaAtEdge = new lambda_node.NodejsFunction(this, 'auth-handler', {
-      runtime: lambda.Runtime.NODEJS_24_X,
+      runtime: lambda.Runtime.NODEJS_26_X,
       description: `Lambda@Edge to handle user authentication flow at CloudFront CDN. ${hashPrefix}`,
       bundling: {
         assetHash
@@ -236,7 +236,7 @@ export class AppCdn extends Construct {
 
     const edgeLogProcessingLambda = new lambda_node.NodejsFunction(this, 'log-monitor-handler', {
       functionName: formatResourceName('log-monitor'),
-      runtime: lambda.Runtime.NODEJS_24_X,
+      runtime: lambda.Runtime.NODEJS_26_X,
       description: 'Processes Lambda@Edge logs and produces metrics for suspicious activity.',
       timeout: Duration.seconds(5),
       environment: {
@@ -299,7 +299,7 @@ export class AppCdn extends Construct {
     const hashPrefix = assetHash.substring(0, 5);
 
     this._lambdaAtEdgeClientIp = new lambda_node.NodejsFunction(this, 'client-ip-handler', {
-      runtime: lambda.Runtime.NODEJS_24_X,
+      runtime: lambda.Runtime.NODEJS_26_X,
       description: `Lambda@Edge to add client-ip to the response headers. ${hashPrefix}`,
       bundling: {
         assetHash
