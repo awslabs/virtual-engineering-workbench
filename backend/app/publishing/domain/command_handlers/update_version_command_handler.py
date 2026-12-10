@@ -33,11 +33,11 @@ def handle(
     # Validate template and calculate new version name
     new_version_name, parameters = __validate_and_generate_version(command, stack_srv, fetched_version_distributions)
 
+    # Determine additional attributes; this refuses a bad AMI or VolumeSize, so it runs before the upload
+    additional_attributes = __prepare_additional_attributes(command, product_entity, amis_qry_srv, parameters)
+
     # Upload template
     template_path = __upload_template(command, file_service, template_query_service, product_entity)
-
-    # Determine additional attributes
-    additional_attributes = __prepare_additional_attributes(command, product_entity, amis_qry_srv, parameters)
 
     # Update version and publish event
     __update_version(

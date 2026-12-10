@@ -670,5 +670,6 @@ def test_handle_should_refuse_a_volume_size_below_the_ami_root_volume(
         )
 
     assertpy.assert_that(str(e.value)).contains("offers 50 GB", "needs at least 100 GB")
+    file_service_mock.put_template.assert_not_called()
     mock_version_repo.add.assert_not_called()
     message_bus_mock.publish.assert_not_called()

@@ -160,13 +160,13 @@ def handle(
     if not is_valid:
         raise domain_exception.DomainException(f"The template is invalid: {error_message}")
 
+    additional_attributes = _build_additional_attributes(command, product_entity, amis_qry_srv, parameters)
+
     template_file_name = template_query_service.get_default_template_file_name(
         product_type=product_type_value_object.from_str(product_entity.productType.value), is_draft=True
     )
     template_path = f"{command.productId.value}/{version_id}/{template_file_name}"
     file_service.put_template(template_path=template_path, content=command.versionTemplateDefinition.value.encode())
-
-    additional_attributes = _build_additional_attributes(command, product_entity, amis_qry_srv, parameters)
 
     for portf in fetched_dev_portfolios:
         current_time = datetime.now(timezone.utc).isoformat()
