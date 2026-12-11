@@ -92,7 +92,7 @@ To go back to the default operating system image, choose **Default operating sys
 
 A Marketplace AMI only launches on the instance types its offer lists, and sellers often don't list the newest families yet. VEW reads that list when you save the version:
 
-- Recipe testing uses the configured test instance type if the product supports it, and otherwise the closest supported type of the same size (for example `m7i.2xlarge` instead of `m8i.2xlarge`).
+- Recipe testing uses the configured test instance type if the product supports it, and otherwise the closest supported type of the same size (for example `m6i.2xlarge` instead of `m7i.2xlarge`).
 - A pipeline only accepts build instance types that the product supports. If none of the allowed build instance types fits, an administrator has to add a supported type to the allowed list (`allowed_build_instance_types` in the pipelines configuration).
 - Workbench templates in the spoke must also use instance types the product supports.
 
