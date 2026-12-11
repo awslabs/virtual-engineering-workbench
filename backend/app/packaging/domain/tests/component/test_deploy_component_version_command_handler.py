@@ -138,6 +138,7 @@ def test_handle_should_deploy_version(
         ),
         componentBuildVersionArn=component_build_version_arn,
         status=component_version.ComponentVersionStatus.Created,
+        statusReason=None,
         componentVersionS3Uri=component_yaml_definition_s3_uri,
     )
     uow_mock.commit.assert_called()
@@ -187,6 +188,7 @@ def test_handle_should_raise_if_component_is_none(
             componentVersionId=deploy_component_version_command_mock.componentVersionId.value,
         ),
         status=component_version.ComponentVersionStatus.Failed,
+        statusReason=None,
     )
 
 
@@ -356,6 +358,7 @@ def test_handle_should_update_rc_version(
         ),
         componentBuildVersionArn=component_build_version_arn,
         status=component_version.ComponentVersionStatus.Created,
+        statusReason=None,
         componentVersionS3Uri=component_yaml_definition_s3_uri,
     )
     uow_mock.commit.assert_called()

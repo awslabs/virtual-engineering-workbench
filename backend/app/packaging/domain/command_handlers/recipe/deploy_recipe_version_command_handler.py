@@ -45,6 +45,7 @@ def __update_attributes(
             recipeVersionArn=recipeVersionArn,
             recipeVersionComponentArn=recipeVersionComponentArn,
             status=status,
+            statusReason=None,
         )
         uow.commit()
 

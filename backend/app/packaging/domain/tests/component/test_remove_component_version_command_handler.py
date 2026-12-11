@@ -47,6 +47,7 @@ def test_handle_should_raise_exception_when_component_version_can_t_be_deleted(
         ),
         lastUpdateDate="2023-10-12T00:00:00+00:00",
         status=component_version.ComponentVersionStatus.Failed,
+        statusReason=None,
     )
     uow_mock.commit.assert_called()
 
@@ -78,6 +79,7 @@ def test_handle_should_remove_component_version(
         ),
         lastUpdateDate="2023-10-12T00:00:00+00:00",
         status=component_version.ComponentVersionStatus.Retired,
+        statusReason=None,
     )
     uow_mock.commit.assert_called()
 
@@ -119,6 +121,7 @@ def test_handle_should_remove_component_version_and_cleanup_vectors(
         ),
         lastUpdateDate="2023-10-12T00:00:00+00:00",
         status=component_version.ComponentVersionStatus.Retired,
+        statusReason=None,
     )
     uow_mock.commit.assert_called()
 
@@ -162,5 +165,6 @@ def test_handle_should_retire_component_version_successfully(
         ),
         lastUpdateDate="2023-10-12T00:00:00+00:00",
         status=component_version.ComponentVersionStatus.Retired,
+        statusReason=None,
     )
     uow_mock.commit.assert_called()
