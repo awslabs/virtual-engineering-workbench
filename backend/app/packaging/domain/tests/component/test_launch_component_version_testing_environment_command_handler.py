@@ -1,3 +1,4 @@
+import logging
 from itertools import product
 
 import assertpy
@@ -84,6 +85,7 @@ def test_handle_should_launch_component_version_testing(
     launch_component_version_testing_environment_command_mock,
     generic_repo_mock,
     uow_mock,
+    caplog,
     platform,
     supported_architectures,
     supported_os_versions,
@@ -104,12 +106,14 @@ def test_handle_should_launch_component_version_testing(
     component_version_testing_service_mock.launch_testing_environment.side_effect = instance_ids
 
     # ACT
-    launch_component_version_testing_environment_command_handler.handle(
-        command=launch_component_version_testing_environment_command_mock,
-        component_qry_srv=component_query_service_mock,
-        component_version_testing_srv=component_version_testing_service_mock,
-        uow=uow_mock,
-    )
+    with caplog.at_level(logging.INFO):
+        launch_component_version_testing_environment_command_handler.handle(
+            command=launch_component_version_testing_environment_command_mock,
+            component_qry_srv=component_query_service_mock,
+            component_version_testing_srv=component_version_testing_service_mock,
+            uow=uow_mock,
+            logger=logging.getLogger(),
+        )
 
     # ASSERT
     generic_repo_mock.update_attributes.assert_called_once_with(
@@ -125,6 +129,8 @@ def test_handle_should_launch_component_version_testing(
         instance_type = instance_types[index]
         instance_id = instance_ids[index]
         os_version = value[1]
+
+        assertpy.assert_that(caplog.text).contains(instance_id)
 
         component_version_testing_service_mock.get_testing_environment_image_upstream_id.assert_any_call(
             architecture=architecture,
@@ -173,6 +179,7 @@ def test_handle_should_raise_exception_when_component_is_none(
             component_qry_srv=component_query_service_mock,
             component_version_testing_srv=component_version_testing_service_mock,
             uow=uow_mock,
+            logger=logging.getLogger(),
         )
 
     # ASSERT
