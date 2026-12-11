@@ -337,6 +337,7 @@ _dev_provisioning_config = {
         "pp-cleanup": 14,
         "pp-experimental-cleanup-alert": 5,
         "pp-experimental-cleanup": 7,
+        "pp-error-cleanup": 3,
     },
 }
 

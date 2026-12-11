@@ -1508,6 +1508,11 @@ class ProductProvisioningAggregate(aggregate.Aggregate):
                 if dormant_period > cleanup_threshold:
                     # The provisioned product is too old and should be removed
                     self.__remove_dormant_pp()
+            elif self._provisioned_product.status == product_status.ProductStatus.ProvisioningError:
+                cleanup_threshold = self.__select_error_cleanup_limit(command.provisioned_product_cleanup_config.value)
+
+                if dormant_period > cleanup_threshold:
+                    self.__remove_dormant_pp()
         except Exception as e:
 
             self._logger.error(
@@ -2679,3 +2684,11 @@ class ProductProvisioningAggregate(aggregate.Aggregate):
             cleanup_age = provisioned_product_cleanup_config["pp-cleanup"]
 
         return notification_age, cleanup_age
+
+    def __select_error_cleanup_limit(self, provisioned_product_cleanup_config: dict):
+        error_cleanup_age = provisioned_product_cleanup_config.get("pp-error-cleanup")
+        if error_cleanup_age is not None:
+            return error_cleanup_age
+
+        _, cleanup_age = self.__select_limits(provisioned_product_cleanup_config)
+        return cleanup_age
