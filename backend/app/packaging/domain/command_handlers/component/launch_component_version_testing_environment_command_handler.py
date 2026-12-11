@@ -1,3 +1,4 @@
+import logging
 from datetime import datetime, timezone
 from itertools import product
 
@@ -17,6 +18,7 @@ def handle(
     component_qry_srv: component_query_service.ComponentQueryService,
     component_version_testing_srv: component_version_testing_service.ComponentVersionTestingService,
     uow: unit_of_work.UnitOfWork,
+    logger: logging.Logger,
 ):
     component_entity = component_qry_srv.get_component(command.componentId.value)
 
@@ -58,6 +60,13 @@ def handle(
                 image_upstream_id=image_upstream_id, instance_type=instance_type
             )
         ).value
+        # The instance exists before the row that records it. If the write below fails,
+        # nothing holds its id and nothing will terminate it, so emit the id first.
+        logger.info(
+            "Launched testing instance %s for component version %s",
+            instance_id,
+            command.componentVersionId.value,
+        )
         current_time = datetime.now(timezone.utc).isoformat()
         component_version_test_execution_entity = component_version_test_execution.ComponentVersionTestExecution(
             componentVersionId=command.componentVersionId.value,
