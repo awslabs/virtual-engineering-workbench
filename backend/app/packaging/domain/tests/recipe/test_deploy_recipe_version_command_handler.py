@@ -74,6 +74,7 @@ def test_handle_should_deploy_version(
             recipeId=command.recipeId.value, recipeVersionId=command.recipeVersionId.value
         ),
         status=recipe_version.RecipeVersionStatus.Created,
+        statusReason=None,
         recipeVersionComponentArn=f"arn:aws:imagebuilder:us-east-1:123456789012:component/{command.recipeId.value}/{str(semver.Version.parse(command.recipeVersionName.value).finalize_version())}",
         recipeVersionArn=f"arn:aws:imagebuilder:us-east-1:123456789012:image-recipe/{command.recipeId.value}/{str(semver.Version.parse(command.recipeVersionName.value).finalize_version())}",
     )

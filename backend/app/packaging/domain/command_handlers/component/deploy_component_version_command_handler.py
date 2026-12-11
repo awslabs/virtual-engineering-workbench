@@ -25,6 +25,7 @@ def _update_attributes(
     with uow:
         kwargs = {
             "status": status,
+            "statusReason": None,
         }
         if component_version_build_arn:
             kwargs["componentBuildVersionArn"] = component_version_build_arn

@@ -42,5 +42,6 @@ def handle(
                 ),
                 lastUpdateDate=current_time,
                 status=status,
+                statusReason=None,
             )
             uow.commit()
