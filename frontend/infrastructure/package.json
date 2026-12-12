@@ -80,9 +80,13 @@
     "yaml": "^2.8.3",
     "follow-redirects": "^1.16.2",
     "uuid": "^14.0.0",
-    "minimatch@npm:^9.0.4": "^11.0.1",
-    "minimatch@npm:^10.2.2": "^11.0.1",
-    "minimatch@npm:^10.2.5": "^11.0.1"
+    "glob@npm:^10.4.1": "^14.0.6",
+    "glob@npm:^10.5.0": "^14.0.6",
+    "test-exclude@npm:^6.0.0": "^7.0.2",
+    "minimatch@npm:^9.0.4": "^11.0.10",
+    "minimatch@npm:^10.2.2": "^11.0.10",
+    "minimatch@npm:^10.2.5": "^11.0.10",
+    "minimatch@npm:^11.0.1": "^11.0.10"
   },
   "dependenciesMeta": {
     "aws-sdk": {
