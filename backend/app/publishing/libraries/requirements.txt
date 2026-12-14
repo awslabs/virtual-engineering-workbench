@@ -103,9 +103,9 @@ mypy-boto3-codecommit==1.44.0 \
     --hash=sha256:648e462789d4f7213ff6dcf953429f7014db4dcf26f98c83c22a990705849c25 \
     --hash=sha256:f1582e366223bc39c0f32577cac70d088e3578b3ec885aaa07b000202bfcac67
     # via -r requirements.in
-mypy-boto3-dynamodb==1.43.64 \
-    --hash=sha256:74f59f05544e7682bd2ee284fea9dc859d6ca5984f60f80c0ac54aa744115ead \
-    --hash=sha256:8597ddd7d5f92cf00e7aa0875993e5cf09988f017eef41b94d47c08e7675b5d0
+mypy-boto3-dynamodb==1.44.0 \
+    --hash=sha256:3fd6198fa9eb698919c1cb666b3a9f314d2b6f2258c3921a84a2bef3d47f2dd9 \
+    --hash=sha256:a9b2052552e9c9c0c0a1db7306628552d6f289e8772bb4d324e522d19255c4c9
     # via -r requirements.in
 mypy-boto3-ec2==1.43.64 \
     --hash=sha256:e201188dec9f61d5a3a253d0bc294f119954c487d44d9714de7b2af242c31ce5 \
