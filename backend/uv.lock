@@ -1231,11 +1231,11 @@ wheels = [
 
 [[package]]
 name = "mypy-boto3-ecs"
-version = "1.43.33"
+version = "1.44.4"
 source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/e8/18/79b423d82de6e4cac215a2c1305134f73545a46387dce1595149c883fe5a/mypy_boto3_ecs-1.43.33.tar.gz", hash = "sha256:8a1a16d7521b29bf659960a79f970abc757bef07e670fa986028afbd25789bb2", size = 60850, upload-time = "2026-06-18T20:11:00.733Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/2a/62/2e6333e856919db04632105776271c49462d3287a249a5ccb28affabbc98/mypy_boto3_ecs-1.44.4.tar.gz", hash = "sha256:e16a2292ede4c670ba952d5688f6b51841a3f37de5b4ef92e389171b5fef6df9", size = 69747, upload-time = "2026-11-17T02:43:09.128Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/9c/6f/d3d9d5cffcf92038b7c42707832868dca7bb6cc21c398977af3b58dbb51f/mypy_boto3_ecs-1.43.33-py3-none-any.whl", hash = "sha256:8bac65ba5a83a3778957ffbcd1ecb3b6f4cbe5b63ea985517f22d719c0623c7e", size = 69764, upload-time = "2026-06-18T20:10:58.719Z" },
+    { url = "https://files.pythonhosted.org/packages/9f/d5/140ed747f4130abf61eb2462d348d116a28686cb1740e8b1acb22bdf5bc1/mypy_boto3_ecs-1.44.4-py3-none-any.whl", hash = "sha256:ff1e3653f855f1f239b13512606ad2b967963a92576ab37d02cd17ff1a8ff9dd", size = 79573, upload-time = "2026-11-17T02:43:06.708Z" },
 ]
 
 [[package]]
