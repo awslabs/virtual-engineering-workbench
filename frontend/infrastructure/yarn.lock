@@ -178,20 +178,20 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@aws-sdk/client-ec2@npm:^3.1183.0":
-  version: 3.1183.0
-  resolution: "@aws-sdk/client-ec2@npm:3.1183.0"
+"@aws-sdk/client-ec2@npm:^3.1185.0":
+  version: 3.1185.0
+  resolution: "@aws-sdk/client-ec2@npm:3.1185.0"
   dependencies:
-    "@aws-sdk/core": "npm:^3.981.2"
-    "@aws-sdk/credential-provider-node": "npm:^3.972.100"
-    "@aws-sdk/middleware-sdk-ec2": "npm:^3.972.74"
-    "@aws-sdk/types": "npm:^3.975.1"
-    "@smithy/core": "npm:^3.41.1"
+    "@aws-sdk/core": "npm:^3.981.3"
+    "@aws-sdk/credential-provider-node": "npm:^3.972.101"
+    "@aws-sdk/middleware-sdk-ec2": "npm:^3.972.75"
+    "@aws-sdk/types": "npm:^3.975.2"
+    "@smithy/core": "npm:^3.42.0"
     "@smithy/fetch-http-handler": "npm:^5.8.1"
     "@smithy/node-http-handler": "npm:^4.14.2"
-    "@smithy/types": "npm:^4.20.0"
+    "@smithy/types": "npm:^4.21.0"
     tslib: "npm:^2.6.2"
-  checksum: 10c0/ecc6e7003777f8c08f092acec702f12aed01401e5f006197cc51961e20417b49ff36a91855e2452faf4bb16b0866528238479f7216bbb6687edc8a3e808e08bc
+  checksum: 10c0/0a786299eddb9eaed86eadbf78105fa3a8ac32163f446d94be5ccf75b6947ae3d954c1e264ad89c3dfe68eaf96bb54c5e831f32375fa8c3a633f5aad30876e7d
   languageName: node
   linkType: hard
 
@@ -542,17 +542,17 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@aws-sdk/middleware-sdk-ec2@npm:^3.972.74":
-  version: 3.972.74
-  resolution: "@aws-sdk/middleware-sdk-ec2@npm:3.972.74"
+"@aws-sdk/middleware-sdk-ec2@npm:^3.972.75":
+  version: 3.972.75
+  resolution: "@aws-sdk/middleware-sdk-ec2@npm:3.972.75"
   dependencies:
-    "@aws-sdk/core": "npm:^3.981.2"
-    "@aws-sdk/types": "npm:^3.975.1"
-    "@smithy/core": "npm:^3.41.1"
-    "@smithy/signature-v4": "npm:^5.7.5"
-    "@smithy/types": "npm:^4.20.0"
+    "@aws-sdk/core": "npm:^3.981.3"
+    "@aws-sdk/types": "npm:^3.975.2"
+    "@smithy/core": "npm:^3.42.0"
+    "@smithy/signature-v4": "npm:^5.7.6"
+    "@smithy/types": "npm:^4.21.0"
     tslib: "npm:^2.6.2"
-  checksum: 10c0/8d2ea06c2e078eb32f97f0d016e5fa29368b0e0b8c0b94f0c22df610c737b3a59774d54c2f422d996f1129eb47d4094bf6af2149f08b3ab758e4b637db8339ab
+  checksum: 10c0/2c75ea11af020441103b15ca30d31e1bbb26a9f4b85140445c42b9fe31e0273f7dec93f634de792104f5494014470525ae1302557a7955f88706a0493b03517d
   languageName: node
   linkType: hard
 
@@ -6399,7 +6399,7 @@ __metadata:
     "@aws-lambda-powertools/parameters": "npm:^2.36.0"
     "@aws-sdk/client-cloudwatch-logs": "npm:^3.1183.0"
     "@aws-sdk/client-cognito-identity-provider": "npm:^3.1185.0"
-    "@aws-sdk/client-ec2": "npm:^3.1183.0"
+    "@aws-sdk/client-ec2": "npm:^3.1185.0"
     "@aws-sdk/client-lambda": "npm:^3.1183.0"
     "@aws-sdk/client-s3": "npm:^3.1185.0"
     "@aws-sdk/client-ssm": "npm:^3.1183.0"
