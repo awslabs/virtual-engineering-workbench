@@ -224,7 +224,7 @@ pyyaml==6.0.4 \
     --hash=sha256:f5c410f9e2ffc9286279a46f2e8c107edaf3b1123510af59c828a9c15b23c9db \
     --hash=sha256:f617e4e5c619fef5284335b24e3af3a77ce08dc5c389ff4b25033bb2749032b7
     # via -r requirements.in
-semver==3.2.0 \
-    --hash=sha256:7a90434311f2d9914b1902490439d2c37b9477cd27958ff5f67021afa3e5db0b \
-    --hash=sha256:adf2c822d2d8908a1dce0121da7da6511851fbd33080e61da8d2ba1e0677e8f3
+semver==3.2.1 \
+    --hash=sha256:0758c6e930eaa92d1fa6522cdfaed9f1d7d960e969e690a9438bbcf87fbe8cde \
+    --hash=sha256:51f2a9e3d7104549ee62a6e8951a9bcec81d4b9b99b4525b268ce2d42f137278
     # via -r requirements.in
