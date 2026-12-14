@@ -12,9 +12,9 @@ mypy-boto3-ec2==1.43.64 \
     --hash=sha256:e201188dec9f61d5a3a253d0bc294f119954c487d44d9714de7b2af242c31ce5 \
     --hash=sha256:e39b53c58d518f6db9bc81e922e7be8d4eb89793501bb4967df194726f271154
     # via -r requirements.in
-mypy-boto3-ecs==1.43.43 \
-    --hash=sha256:21c835d6a22831f4fb2c7962f6bf45ecddecb2a539fbdaff593061ffe16be83e \
-    --hash=sha256:31857accf9a2b96c010aff499dcc39192e04dfea57fbe280463f0bf16eb22b4e
+mypy-boto3-ecs==1.44.4 \
+    --hash=sha256:e16a2292ede4c670ba952d5688f6b51841a3f37de5b4ef92e389171b5fef6df9 \
+    --hash=sha256:ff1e3653f855f1f239b13512606ad2b967963a92576ab37d02cd17ff1a8ff9dd
     # via -r requirements.in
 mypy-boto3-secretsmanager==1.43.0 \
     --hash=sha256:265ee2fddf9d3e42ae39685625fb7861a539110d8e324372847c0e1cbd666b20 \
