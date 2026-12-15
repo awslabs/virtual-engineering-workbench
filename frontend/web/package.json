@@ -67,12 +67,16 @@
     "qs": "^6.16.1",
     "esbuild": "^0.28.1",
     "glob@npm:14.0.4": "^14.0.6",
-    "minimatch@npm:^9.0.4": "^11.0.1",
-    "minimatch@npm:^9.0.5": "^11.0.1",
-    "minimatch@npm:^10.1.1": "^11.0.1",
-    "minimatch@npm:^10.2.1": "^11.0.1",
-    "minimatch@npm:^10.2.2": "^11.0.1",
-    "minimatch@npm:^10.2.4": "^11.0.1"
+    "glob@npm:^10.4.5": "^14.0.6",
+    "glob@npm:^11.0.1": "^14.0.6",
+    "ip-address": "^10.7.4",
+    "minimatch@npm:^9.0.4": "^11.0.10",
+    "minimatch@npm:^9.0.5": "^11.0.10",
+    "minimatch@npm:^10.1.1": "^11.0.10",
+    "minimatch@npm:^10.2.1": "^11.0.10",
+    "minimatch@npm:^10.2.2": "^11.0.10",
+    "minimatch@npm:^10.2.4": "^11.0.10",
+    "minimatch@npm:^11.0.1": "^11.0.10"
   },
   "scripts": {
     "dev": "vite --port 3000",

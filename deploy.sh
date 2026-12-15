@@ -325,7 +325,7 @@ if [ "$DESTROY_MODE" = "true" ]; then
   if [ "$AUTO_CONFIRM" = "true" ]; then
     CONFIRM="destroy"
   else
-    read -r -p "$(echo -e "${YELLOW}Type 'destroy' to confirm: ${NC}")" CONFIRM
+    read -r -p "$(echo -e "${YELLOW}Type 'destroy' to confirm: ${NC}")" CONFIRM || true
   fi
   [[ "$CONFIRM" == "destroy" ]] || err "Destruction cancelled"
 
@@ -1030,7 +1030,7 @@ if [ "$EXISTING_VPC" = "None" ] || [ -z "$EXISTING_VPC" ]; then
   if [ "$AUTO_CONFIRM" = "true" ]; then
     VPC_CONFIRM="y"
   else
-    read -r -p "$(echo -e "${YELLOW}Proceed with VPC creation? [y/N]: ${NC}")" VPC_CONFIRM
+    read -r -p "$(echo -e "${YELLOW}Proceed with VPC creation? [y/N]: ${NC}")" VPC_CONFIRM || true
   fi
   if [[ ! "$VPC_CONFIRM" =~ ^[Yy]$ ]]; then
     err "VPC creation declined. Create a VPC named '$VPC_NAME' manually and re-run."

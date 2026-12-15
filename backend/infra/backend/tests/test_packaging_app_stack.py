@@ -115,3 +115,34 @@ def test_stack_declares_no_scheduled_jobs_entrypoint(template):
         for name in rule_names
         if "marketplace" in str(name).lower() and "marketplace-agreement-event-rule" not in str(name)
     ]
+
+
+def test_default_test_instance_types():
+    mapping = packaging_app_stack.SYSTEM_CONFIGURATION_MAPPING
+
+    instance_types = {
+        (platform, arch, os_version): settings["instance_type"]
+        for platform, archs in mapping.items()
+        for arch, os_versions in archs.items()
+        for os_version, settings in os_versions.items()
+    }
+
+    assert instance_types == {
+        ("Linux", "amd64", "Ubuntu 24"): "m7i.2xlarge",
+        ("Linux", "arm64", "Ubuntu 24"): "m8g.2xlarge",
+        ("Windows", "amd64", "Microsoft Windows Server 2025"): "m7i.2xlarge",
+    }
+
+
+def test_default_build_instance_types():
+    pipelines = packaging_app_stack.PIPELINES_CONFIGURATION_MAPPING["Pipelines"]
+
+    assert pipelines["amd64"]["allowed_build_instance_types"] == [
+        "m7i.2xlarge",
+        "m8a.2xlarge",
+        "m8i.2xlarge",
+        "m7i.4xlarge",
+        "m8a.4xlarge",
+        "m8i.4xlarge",
+    ]
+    assert pipelines["arm64"]["allowed_build_instance_types"] == ["m8g.2xlarge", "m8g.4xlarge"]

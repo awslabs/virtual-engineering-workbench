@@ -34,6 +34,7 @@ def test_handle_should_raise_exception_when_recipe_version_can_t_be_deleted(
         ),
         lastUpdateDate="2023-10-12T00:00:00+00:00",
         status=recipe_version.RecipeVersionStatus.Failed,
+        statusReason=None,
     )
     message_bus_mock.publish.assert_called_once_with(
         recipe_version_retirement_failed.RecipeVersionRetirementFailed(
@@ -75,5 +76,6 @@ def test_handle_should_remove_recipe_version(
         ),
         lastUpdateDate="2023-10-12T00:00:00+00:00",
         status=recipe_version.RecipeVersionStatus.Retired,
+        statusReason=None,
     )
     uow_mock.commit.assert_called()
