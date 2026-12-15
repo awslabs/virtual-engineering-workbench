@@ -1849,7 +1849,7 @@ def get_register_image_command(get_test_image_build_version_arn):
             ),
             imageStatus=image_status_value_object.from_str(image_status),
             imageUpstreamId=(image_upstream_id_value_object.from_str(image_upstream_id) if image_upstream_id else None),
-            pipelineId=pipeline_id_value_object.from_str(pipeline_id),
+            pipelineId=pipeline_id_value_object.from_str(pipeline_id) if pipeline_id else None,
         )
 
     return _get_register_image_command

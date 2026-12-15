@@ -545,3 +545,84 @@ def test_register_image_command_handler_should_always_publish_automated_image_re
     assertpy.assert_that(image_update).does_not_contain_key("imageSource")
     assertpy.assert_that(first_event.marketplaceMetadata).is_equal_to(parent_marketplace_metadata)
     assertpy.assert_that(second_event.marketplaceMetadata).is_equal_to(parent_marketplace_metadata)
+
+
+@freeze_time(TEST_DATE)
+def test_register_image_command_handler_should_fail_a_cancelled_image_found_by_its_arn(
+    component_version_query_service_mock,
+    generic_repo_mock,
+    get_image_entity,
+    get_pipeline_entity,
+    get_register_image_command,
+    image_query_service_mock,
+    message_bus_mock,
+    pipeline_query_service_mock,
+    recipe_version_query_service_mock,
+    uow_mock,
+    recipe_query_service_mock,
+    mock_recipe_object,
+):
+    # ARRANGE
+    image_entity = get_image_entity()
+    image_query_service_mock.get_image_by_image_build_version_arn.return_value = image_entity
+    image_query_service_mock.get_images_by_recipe_id_and_version_name.return_value = [image_entity]
+    pipeline_query_service_mock.get_pipeline_by_pipeline_id.return_value = get_pipeline_entity()
+    recipe_query_service_mock.get_recipe.return_value = mock_recipe_object
+    command = get_register_image_command(
+        image_status=image.ImageStatus.Failed, image_upstream_id=None, pipeline_id=None
+    )
+
+    # ACT
+    register_image_command_handler.handle(
+        command=command,
+        component_version_qry_srv=component_version_query_service_mock,
+        image_qry_srv=image_query_service_mock,
+        message_bus=message_bus_mock,
+        pipeline_qry_srv=pipeline_query_service_mock,
+        recipe_version_qry_srv=recipe_version_query_service_mock,
+        uow=uow_mock,
+        recipe_qry_srv=recipe_query_service_mock,
+    )
+
+    # ASSERT
+    pipeline_query_service_mock.get_pipeline_by_pipeline_id.assert_called_once_with(pipeline_id=image_entity.pipelineId)
+    generic_repo_mock.update_attributes.assert_called_once_with(
+        image.ImagePrimaryKey(projectId=image_entity.projectId, imageId=image_entity.imageId),
+        status=image.ImageStatus.Failed,
+        lastUpdateDate=TEST_DATE,
+    )
+    message_bus_mock.publish.assert_not_called()
+
+
+def test_register_image_command_handler_should_ignore_a_cancelled_image_it_never_recorded(
+    component_version_query_service_mock,
+    generic_repo_mock,
+    get_register_image_command,
+    image_query_service_mock,
+    message_bus_mock,
+    pipeline_query_service_mock,
+    recipe_version_query_service_mock,
+    uow_mock,
+    recipe_query_service_mock,
+):
+    # ARRANGE
+    image_query_service_mock.get_image_by_image_build_version_arn.return_value = None
+    command = get_register_image_command(
+        image_status=image.ImageStatus.Failed, image_upstream_id=None, pipeline_id=None
+    )
+
+    # ACT
+    register_image_command_handler.handle(
+        command=command,
+        component_version_qry_srv=component_version_query_service_mock,
+        image_qry_srv=image_query_service_mock,
+        message_bus=message_bus_mock,
+        pipeline_qry_srv=pipeline_query_service_mock,
+        recipe_version_qry_srv=recipe_version_query_service_mock,
+        uow=uow_mock,
+        recipe_qry_srv=recipe_query_service_mock,
+    )
+
+    # ASSERT
+    pipeline_query_service_mock.get_pipeline_by_pipeline_id.assert_not_called()
+    generic_repo_mock.update_attributes.assert_not_called()

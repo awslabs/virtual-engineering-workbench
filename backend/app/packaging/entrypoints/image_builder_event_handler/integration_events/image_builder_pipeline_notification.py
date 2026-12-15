@@ -1,4 +1,5 @@
 import json
+from typing import Optional
 
 from pydantic import BaseModel, Field, field_validator, model_validator
 
@@ -12,7 +13,7 @@ class ImageBuilderPipelineNotificationBody(BaseModel):
     https://docs.aws.amazon.com/imagebuilder/latest/userguide/integ-sns.html
     """
 
-    pipeline_id: str = Field(..., alias="PipelineId")
+    pipeline_id: Optional[str] = Field(None, alias="PipelineId")
     image_build_version_arn: str = Field(..., alias="ImageBuildVersionArn")
     image_status: str = Field(..., alias="ImageStatus")
     output_ami_id: str = Field(..., alias="OutputAmiId")
@@ -21,7 +22,9 @@ class ImageBuilderPipelineNotificationBody(BaseModel):
     @classmethod
     def parse_image_builder_pipeline_notification(cls, values) -> dict:
         processed_values = {}
-        processed_values["PipelineId"] = values.get("sourcePipelineArn").split("/")[1]
+        # A CANCELLED message comes from an EventBridge rule and has no sourcePipelineArn.
+        source_pipeline_arn = values.get("sourcePipelineArn")
+        processed_values["PipelineId"] = source_pipeline_arn.split("/")[1] if source_pipeline_arn else None
         processed_values["ImageStatus"] = values.get("state").get("status")
         processed_values["ImageBuildVersionArn"] = values.get("arn")
         # Assuming that only one AMI per pipeline is generated
