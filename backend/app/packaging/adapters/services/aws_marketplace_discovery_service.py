@@ -9,6 +9,7 @@ from mypy_boto3_license_manager.client import LicenseManagerClient
 from mypy_boto3_marketplace_agreement.client import AgreementServiceClient
 
 from app.packaging.adapters.exceptions import adapter_exception
+from app.packaging.domain.exceptions import domain_exception
 from app.packaging.domain.ports.marketplace_agreement_service import MarketplaceAgreementService
 from app.packaging.domain.ports.marketplace_ami_service import MarketplaceAmiService
 from app.packaging.domain.ports.marketplace_license_service import MarketplaceLicenseService
@@ -23,6 +24,12 @@ AMI_STATE_AVAILABLE = "available"
 AMI_PRODUCT_RESOURCE_TYPE = "AmiProduct"
 EC2 = "ec2"
 GRACEFUL_DEGRADATION_ERROR_CODES = ("AccessDeniedException", "AuthorizationException")
+LICENSE_MANAGER_NOT_SET_UP_MESSAGE = (
+    "AWS License Manager cannot be read in the hub account, so Marketplace subscriptions cannot be found. "
+    "Create the service-linked roles AWSServiceRoleForAWSLicenseManagerRole (license-manager.amazonaws.com) "
+    "and AWSServiceRoleForMarketplaceLicenseManagement (license-management.marketplace.amazonaws.com) "
+    "in the hub account, then refresh. AWS error: {error}"
+)
 LICENSE_MANAGER = "license-manager"
 MARKETPLACE_AGREEMENT = "marketplace-agreement"
 MARKETPLACE_DISCOVERY = "marketplace-discovery"
@@ -173,9 +180,9 @@ class AwsMarketplaceDiscoveryService(
         """Whether every resource on ``agreement_id`` is an ``AmiProduct``.
 
         Deliberately does NOT use the graceful-degradation path that
-        ``list_active_agreements`` and ``list_received_licenses`` use. Those
-        are read-side discovery calls where returning an empty list hides
-        nothing of consequence. This method answers an admission question,
+        ``list_active_agreements`` uses. That is a read-side discovery call
+        where returning an empty list hides nothing of consequence. This
+        method answers an admission question,
         so an AccessDenied must not be allowed to read as ``False`` (drop
         the event) or ``True`` (admit it) -- both would be a silent policy
         decision made by an IAM misconfiguration. The caller is told the
@@ -301,14 +308,10 @@ class AwsMarketplaceDiscoveryService(
                 if not next_token:
                     break
         except ClientError as e:
+            # Every subscription is found through its license, so an empty list
+            # here would read as "no subscriptions" instead of a setup problem.
             if e.response.get("Error", {}).get("Code") in GRACEFUL_DEGRADATION_ERROR_CODES:
-                logger.warning(
-                    "ListReceivedLicenses denied — the AWSServiceRoleForMarketplaceLicenseManagement "
-                    "service-linked role is likely missing. Returning empty license list. "
-                    "To fix: enable License Manager integration in AWS Marketplace settings. Error: %s",
-                    e,
-                )
-                return []
+                raise domain_exception.DomainException(LICENSE_MANAGER_NOT_SET_UP_MESSAGE.format(error=e)) from e
             raise adapter_exception.AdapterException(f"Failed to list received licenses: {e}")
         return licenses_out
 
