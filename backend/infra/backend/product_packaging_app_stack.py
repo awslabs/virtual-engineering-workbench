@@ -6,6 +6,8 @@ from aws_cdk import (
     Duration,
     aws_ec2,
     aws_ecr,
+    aws_events,
+    aws_events_targets,
     aws_iam,
     aws_s3,
 )
@@ -593,6 +595,32 @@ class ProductPackagingAppStack(aws_cdk.Stack):
                 ),
             ],
             topic_name=constants.PRODUCT_PACKAGING_TOPIC,
+        )
+
+        # Image Builder notifies the topic only of AVAILABLE and FAILED, so a cancel would stay CREATING.
+        self.__product_packaging_topic.key.key.grant(
+            aws_iam.ServicePrincipal("events.amazonaws.com"), "kms:Decrypt", "kms:GenerateDataKey*"
+        )
+        aws_events.Rule(
+            self,
+            "ImageBuilderCancelledImageRule",
+            description="Sends cancelled EC2 Image Builder images to the product packaging topic.",
+            event_pattern=aws_events.EventPattern(
+                source=["aws.imagebuilder"],
+                detail_type=["EC2 Image Builder Image State Change"],
+                detail={"state": {"status": ["CANCELLED"]}},
+            ),
+            targets=[
+                aws_events_targets.SnsTopic(
+                    self.__product_packaging_topic.topic,
+                    message=aws_events.RuleTargetInput.from_object(
+                        {
+                            "arn": aws_events.EventField.from_path("$.resources[0]"),
+                            "state": {"status": "CANCELLED"},
+                        }
+                    ),
+                )
+            ],
         )
 
         # Setup inter-resources permissions

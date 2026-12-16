@@ -112,11 +112,17 @@ def handle(
     recipe_id = recipe_id_value_object.from_str(command.imageBuildVersionArn.value.split("/")[1]).value
     recipe_version_name = recipe_name_value_object.from_str(command.imageBuildVersionArn.value.split("/")[2]).value
 
-    pipeline_entity = __get_pipeline(command, pipeline_qry_srv)
-    recipe_entity = __get_recipe(recipe_qry_srv, pipeline_entity)
     image_entity = image_qry_srv.get_image_by_image_build_version_arn(
         image_build_version_arn=command.imageBuildVersionArn.value
     )
+    # A cancel event names only the image, so its pipeline comes from the image VEW already holds.
+    pipeline_id = (
+        command.pipelineId.value if command.pipelineId else (image_entity.pipelineId if image_entity else None)
+    )
+    if not pipeline_id:
+        return
+    pipeline_entity = __get_pipeline(pipeline_id, pipeline_qry_srv)
+    recipe_entity = __get_recipe(recipe_qry_srv, pipeline_entity)
     # If the image is not in the database yet this is a
     # scheduled build, and we need to add it as CREATING
     if not image_entity:
@@ -241,12 +247,10 @@ def __publish_registration_events(
     )
 
 
-def __get_pipeline(
-    command: register_image_command.RegisterImageCommand, pipeline_qry_srv: pipeline_query_service.PipelineQueryService
-):
-    pipeline_entity = pipeline_qry_srv.get_pipeline_by_pipeline_id(pipeline_id=command.pipelineId.value)
+def __get_pipeline(pipeline_id: str, pipeline_qry_srv: pipeline_query_service.PipelineQueryService):
+    pipeline_entity = pipeline_qry_srv.get_pipeline_by_pipeline_id(pipeline_id=pipeline_id)
     if not pipeline_entity:
-        raise domain_exception.DomainException(f"Pipeline {command.pipelineId.value} can not be found.")
+        raise domain_exception.DomainException(f"Pipeline {pipeline_id} can not be found.")
     return pipeline_entity
 
 
@@ -269,7 +273,7 @@ def __create_image(
         projectId=pipeline_entity.projectId,
         imageBuildVersion=image_build_version,
         imageBuildVersionArn=command.imageBuildVersionArn.value,
-        pipelineId=command.pipelineId.value,
+        pipelineId=pipeline_entity.pipelineId,
         pipelineName=pipeline_entity.pipelineName,
         recipeId=pipeline_entity.recipeId,
         recipeName=pipeline_entity.recipeName,

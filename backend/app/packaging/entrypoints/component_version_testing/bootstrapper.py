@@ -138,6 +138,7 @@ def bootstrap(  # noqa: C901
                 component_qry_srv=component_qry_srv,
                 component_version_testing_srv=component_version_testing_srv,
                 uow=shared_uow,
+                logger=logger,
             )
 
         return _handle_command

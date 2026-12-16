@@ -22,6 +22,19 @@ VEW needs no AWS Organizations or License Manager setup for Marketplace AMIs. Th
 be the management account or any member account. VEW does not require a delegated
 administrator, the License Manager Organizations integration, or its RAM resource share.
 
+The hub account does need License Manager itself, because VEW finds every subscription
+through its license. Create its two service-linked roles once, before you discover
+subscriptions:
+
+```bash
+aws iam create-service-linked-role --aws-service-name license-manager.amazonaws.com
+aws iam create-service-linked-role --aws-service-name license-management.marketplace.amazonaws.com
+```
+
+Opening License Manager in the console and enabling the License Manager integration in
+the AWS Marketplace settings create the same roles. Without them, discovering
+subscriptions fails with an error that names both roles.
+
 This is based on a live test (November 2026) in an organization with two accounts. A
 plain member hub created grants for two Marketplace AMIs to the management account, and
 the grants became `ACTIVE` and launched. This also worked with no delegated administrator
@@ -92,7 +105,7 @@ To go back to the default operating system image, choose **Default operating sys
 
 A Marketplace AMI only launches on the instance types its offer lists, and sellers often don't list the newest families yet. VEW reads that list when you save the version:
 
-- Recipe testing uses the configured test instance type if the product supports it, and otherwise the closest supported type of the same size (for example `m7i.2xlarge` instead of `m8i.2xlarge`).
+- Recipe testing uses the configured test instance type if the product supports it, and otherwise the closest supported type of the same size (for example `m6i.2xlarge` instead of `m7i.2xlarge`).
 - A pipeline only accepts build instance types that the product supports. If none of the allowed build instance types fits, an administrator has to add a supported type to the allowed list (`allowed_build_instance_types` in the pipelines configuration).
 - Workbench templates in the spoke must also use instance types the product supports.
 

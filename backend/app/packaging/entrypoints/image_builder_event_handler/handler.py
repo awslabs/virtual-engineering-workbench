@@ -32,13 +32,16 @@ def handle_image_builder_pipeline_notification(
     event: image_builder_pipeline_notification.ImageBuilderPipelineNotification,
 ):
     match event.message.image_status:
-        case image_builder_image_status.ImageBuilderImageStatus.Failed:
+        case (
+            image_builder_image_status.ImageBuilderImageStatus.Failed
+            | image_builder_image_status.ImageBuilderImageStatus.Cancelled
+        ):
             logger.warning(
                 {
                     "PipelineId": event.message.pipeline_id,
                     "ImageBuildVersionArn": event.message.image_build_version_arn,
                     "ImageStatus": event.message.image_status,
-                    "Message": "EC2 Image Builder Pipeline has failed.",
+                    "Message": "EC2 Image Builder Pipeline did not produce an image.",
                 }
             )
             command = register_image_command.RegisterImageCommand(
@@ -46,7 +49,9 @@ def handle_image_builder_pipeline_notification(
                     event.message.image_build_version_arn
                 ),
                 imageStatus=image_status_value_object.from_str(image.ImageStatus.Failed),
-                pipelineId=pipeline_id_value_object.from_str(event.message.pipeline_id),
+                pipelineId=(
+                    pipeline_id_value_object.from_str(event.message.pipeline_id) if event.message.pipeline_id else None
+                ),
             )
         case image_builder_image_status.ImageBuilderImageStatus.Available:
             command = register_image_command.RegisterImageCommand(

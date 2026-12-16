@@ -41,3 +41,26 @@ def test_failure_reason_is_cut_to_the_maximum_length():
     reason = version_test_failure.failure_reason({"Error": "E", "Cause": "x" * 2000})
 
     assertpy.assert_that(reason).is_length(version_test_failure.MAX_REASON_LENGTH)
+
+
+def test_failure_reason_masks_the_account_id_in_an_arn():
+    reason = version_test_failure.failure_reason(
+        {
+            "Error": "AccessDeniedException",
+            "Cause": "User: arn:aws:sts::123456789012:assumed-role/vew-testing/session is not authorized",
+        }
+    )
+
+    assertpy.assert_that(reason).is_equal_to(
+        "AccessDeniedException: User: arn:aws:sts::<account-id>:assumed-role/vew-testing/session is not authorized"
+    )
+
+
+def test_failure_reason_masks_a_bare_account_id_and_leaves_other_numbers():
+    reason = version_test_failure.failure_reason(
+        {"Error": "States.TaskFailed", "Cause": "Account 123456789012 has no quota left for 1234567890123 vCPUs"}
+    )
+
+    assertpy.assert_that(reason).is_equal_to(
+        "States.TaskFailed: Account <account-id> has no quota left for 1234567890123 vCPUs"
+    )

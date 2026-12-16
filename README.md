@@ -106,6 +106,8 @@ See [backend/README.md](backend/README.md) and [frontend/README.md](frontend/REA
 
 > **Region constraint (public deployments only):** Public deployments must use **us-east-1**, because WAFv2 WebACLs with `CLOUDFRONT` scope must be created there and the public frontend stack does not handle cross-region WAF deployment. **Private deployments** (`PRIVATE_DEPLOYMENT=true`) use an internal ALB with no CloudFront/WAF and can be deployed to any region — set `AWS_REGION` to your target region.
 
+> **Instance types:** recipe and component tests and image builds use the defaults in `SYSTEM_CONFIGURATION_MAPPING` and `PIPELINES_CONFIGURATION_MAPPING` (`backend/infra/backend/packaging_app_stack.py`). The x86 test default, `m7i.2xlarge`, has been checked in us-east-1, eu-central-1 and eu-north-1 only. In another region, check the defaults first with `aws ec2 describe-instance-type-offerings --region <region> --filters Name=instance-type,Values=m7i.2xlarge,m8g.2xlarge` and change the mappings if a type is missing.
+
 ### Prerequisites
 
 | Requirement | Version | Purpose |

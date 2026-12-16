@@ -4,6 +4,7 @@ from botocore.exceptions import ClientError
 
 from app.packaging.adapters.exceptions import adapter_exception
 from app.packaging.adapters.tests.conftest import GlobalVariables
+from app.packaging.domain.exceptions import domain_exception
 
 
 def test_should_list_active_agreements(mock_moto_calls, get_marketplace_discovery_srv):
@@ -179,32 +180,28 @@ def test_should_list_received_licenses(mock_moto_calls, get_marketplace_discover
     assertpy.assert_that(result[0].issuer).is_equal_to(GlobalVariables.TEST_LICENSE_ISSUER.value)
 
 
-def test_should_return_empty_licenses_when_access_denied(mock_moto_calls, get_marketplace_discovery_srv):
-    # ARRANGE — SLR AWSServiceRoleForMarketplaceLicenseManagement missing
-    mock_moto_calls["ListReceivedLicenses"].side_effect = ClientError(
-        error_response={"Error": {"Code": "AccessDeniedException", "Message": "Service role not found"}},
-        operation_name="ListReceivedLicenses",
-    )
-
-    # ACT
-    result = get_marketplace_discovery_srv.list_received_licenses()
-
-    # ASSERT
-    assertpy.assert_that(result).is_empty()
-
-
-def test_should_return_empty_licenses_when_authorization_exception(mock_moto_calls, get_marketplace_discovery_srv):
+@pytest.mark.parametrize(
+    "code,message",
+    [
+        ("AccessDeniedException", "Service role not found"),
+        ("AuthorizationException", "Not authorized"),
+    ],
+)
+def test_should_raise_setup_error_when_licenses_cannot_be_read(
+    mock_moto_calls, get_marketplace_discovery_srv, code, message
+):
     # ARRANGE
     mock_moto_calls["ListReceivedLicenses"].side_effect = ClientError(
-        error_response={"Error": {"Code": "AuthorizationException", "Message": "Not authorized"}},
+        error_response={"Error": {"Code": code, "Message": message}},
         operation_name="ListReceivedLicenses",
     )
 
-    # ACT
-    result = get_marketplace_discovery_srv.list_received_licenses()
-
-    # ASSERT
-    assertpy.assert_that(result).is_empty()
+    # ACT / ASSERT
+    with pytest.raises(domain_exception.DomainException) as e:
+        get_marketplace_discovery_srv.list_received_licenses()
+    assertpy.assert_that(str(e.value)).contains(
+        "AWSServiceRoleForAWSLicenseManagerRole", "AWSServiceRoleForMarketplaceLicenseManagement", message
+    )
 
 
 def test_should_raise_on_unexpected_licenses_error(mock_moto_calls, get_marketplace_discovery_srv):
