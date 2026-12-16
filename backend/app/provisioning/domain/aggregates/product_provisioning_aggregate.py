@@ -1508,7 +1508,11 @@ class ProductProvisioningAggregate(aggregate.Aggregate):
                 if dormant_period > cleanup_threshold:
                     # The provisioned product is too old and should be removed
                     self.__remove_dormant_pp()
-            elif self._provisioned_product.status == product_status.ProductStatus.ProvisioningError:
+            elif (
+                self._provisioned_product.status == product_status.ProductStatus.ProvisioningError
+                # A failed UPDATE still has a working workbench with user data, so do not auto-terminate it.
+                and self._provisioned_product.failedOperation != workbench_failure.FailedOperation.Update
+            ):
                 cleanup_threshold = self.__select_error_cleanup_limit(command.provisioned_product_cleanup_config.value)
 
                 if dormant_period > cleanup_threshold:

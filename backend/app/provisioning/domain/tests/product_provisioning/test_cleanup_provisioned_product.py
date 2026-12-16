@@ -14,7 +14,7 @@ from app.provisioning.domain.model import product_status, provisioned_product
 from app.provisioning.domain.value_objects import provisioned_product_cleanup_value_object
 
 
-def _make_cleanup_command(include_error_cleanup: bool = True):
+def _make_cleanup_command(include_error_cleanup: bool = True, error_cleanup: int = 7):
     config = {
         "pp-cleanup-alert": 7,
         "pp-cleanup": 14,
@@ -22,7 +22,7 @@ def _make_cleanup_command(include_error_cleanup: bool = True):
         "pp-experimental-cleanup": 7,
     }
     if include_error_cleanup:
-        config["pp-error-cleanup"] = 3
+        config["pp-error-cleanup"] = error_cleanup
     return cleanup_provisioned_products_command.CleanupProvisionedProductsCommand(
         provisioned_product_cleanup_config=provisioned_product_cleanup_value_object.from_json_str(json.dumps(config))
     )
@@ -80,12 +80,12 @@ def test_cleanup_removes_provisioning_error_older_than_error_threshold(
     get_provisioned_product,
     mock_command,
 ):
-    # ARRANGE: 4 days old > pp-error-cleanup (3)
+    # ARRANGE: 8 days old > pp-error-cleanup (7)
     mock_provisioned_products_qs.get_all_provisioned_products.return_value = [
         get_provisioned_product(
             provisioned_product_id="pp-1",
             status=product_status.ProductStatus.ProvisioningError,
-            last_update_date="2023-12-11T00:00:00+00:00",
+            last_update_date="2023-12-07T00:00:00+00:00",
         )
     ]
 
@@ -122,12 +122,12 @@ def test_cleanup_skips_provisioning_error_within_error_threshold(
     get_provisioned_product,
     mock_command,
 ):
-    # ARRANGE: 3 days old == pp-error-cleanup (3) -> not strictly greater
+    # ARRANGE: 7 days old == pp-error-cleanup (7) -> not strictly greater
     mock_provisioned_products_qs.get_all_provisioned_products.return_value = [
         get_provisioned_product(
             provisioned_product_id="pp-1",
             status=product_status.ProductStatus.ProvisioningError,
-            last_update_date="2023-12-12T00:00:00+00:00",
+            last_update_date="2023-12-08T00:00:00+00:00",
         )
     ]
 
@@ -153,14 +153,14 @@ def test_cleanup_removes_experimental_provisioning_error_using_error_threshold(
     mock_unit_of_work,
     mock_provisioned_product_repo,
     get_provisioned_product,
-    mock_command,
 ):
-    # ARRANGE: 4 days old > pp-error-cleanup (3), even though pp-experimental-cleanup is 7
+    # ARRANGE: 6 days old > pp-error-cleanup (5), even though pp-experimental-cleanup is 7
+    command = _make_cleanup_command(error_cleanup=5)
     mock_provisioned_products_qs.get_all_provisioned_products.return_value = [
         get_provisioned_product(
             provisioned_product_id="pp-exp-err",
             status=product_status.ProductStatus.ProvisioningError,
-            last_update_date="2023-12-11T00:00:00+00:00",
+            last_update_date="2023-12-09T00:00:00+00:00",
             experimental=True,
         )
     ]
@@ -170,7 +170,7 @@ def test_cleanup_removes_experimental_provisioning_error_using_error_threshold(
         logger=mock_logger,
         publisher=mock_publisher,
         provisioned_products_qry_srv=mock_provisioned_products_qs,
-        command=mock_command,
+        command=command,
     )
 
     # ASSERT
@@ -248,7 +248,7 @@ def test_cleanup_retries_provisioning_error_with_failed_operation_remove(
     pp = get_provisioned_product(
         provisioned_product_id="pp-remove-err",
         status=product_status.ProductStatus.ProvisioningError,
-        last_update_date="2023-12-11T00:00:00+00:00",
+        last_update_date="2023-12-07T00:00:00+00:00",
     )
     pp.failedOperation = "REMOVE"
     mock_provisioned_products_qs.get_all_provisioned_products.return_value = [pp]
@@ -266,6 +266,40 @@ def test_cleanup_retries_provisioning_error_with_failed_operation_remove(
         provisioned_product_removal_started.ProvisionedProductRemovalStarted(provisionedProductId="pp-remove-err")
     )
     mock_provisioned_product_repo.update_entity.assert_called_once()
+
+
+@freeze_time("2023-12-15")
+def test_cleanup_skips_provisioning_error_with_failed_operation_update(
+    mock_logger,
+    mock_publisher,
+    mock_provisioned_products_qs,
+    mock_message_bus,
+    mock_unit_of_work,
+    mock_provisioned_product_repo,
+    get_provisioned_product,
+    mock_command,
+):
+    # ARRANGE: 30 days old (past both pp-error-cleanup 7 and pp-cleanup 14), but failed UPDATE
+    # leaves a working workbench with user data.
+    pp = get_provisioned_product(
+        provisioned_product_id="pp-update-err",
+        status=product_status.ProductStatus.ProvisioningError,
+        last_update_date="2023-11-15T00:00:00+00:00",
+    )
+    pp.failedOperation = "UPDATE"
+    mock_provisioned_products_qs.get_all_provisioned_products.return_value = [pp]
+
+    # ACT
+    cleanup_provisioned_products.handle(
+        logger=mock_logger,
+        publisher=mock_publisher,
+        provisioned_products_qry_srv=mock_provisioned_products_qs,
+        command=mock_command,
+    )
+
+    # ASSERT
+    mock_message_bus.publish.assert_not_called()
+    mock_provisioned_product_repo.update_entity.assert_not_called()
 
 
 @freeze_time("2023-12-15")

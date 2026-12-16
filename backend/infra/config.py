@@ -337,7 +337,9 @@ _dev_provisioning_config = {
         "pp-cleanup": 14,
         "pp-experimental-cleanup-alert": 5,
         "pp-experimental-cleanup": 7,
-        "pp-error-cleanup": 3,
+        # Days before dormant PROVISIONING_ERROR workbenches (excluding failed UPDATEs) are removed.
+        # Falls back to pp-cleanup / pp-experimental-cleanup if omitted.
+        "pp-error-cleanup": 7,
     },
 }
 
