@@ -93,11 +93,12 @@ def test_returns_none_for_empty_user_tid(cognito_client, user_pool):
     assertpy.assert_that(service.get_user_email("")).is_none()
 
 
-def test_match_is_case_sensitive_on_user_tid(cognito_client, user_pool):
-    # Cognito stores custom attributes verbatim; different casings are
-    # different values. Callers upstream already canonicalise to uppercase
-    # before persisting, so this guards that contract.
-    _create_user(cognito_client, user_pool["Id"], "alice@example.com", "ALICE")
+def test_matches_the_claim_as_the_idp_issued_it(cognito_client, user_pool):
+    # Cognito keeps custom:user_tid as the IdP issued it, an Entra ID object
+    # id in lowercase, while the id VEW stores on assignments is the
+    # authorizer's uppercased form of it.
+    object_id = "b744605d-3690-401d-9957-38b02ff8d269"
+    _create_user(cognito_client, user_pool["Id"], "alice@example.com", object_id)
 
     service = cognito_user_directory_service.CognitoUserDirectoryService(
         cognito_client=cognito_client,
@@ -105,8 +106,23 @@ def test_match_is_case_sensitive_on_user_tid(cognito_client, user_pool):
         logger=logging.getLogger("test"),
     )
 
-    assertpy.assert_that(service.get_user_email("ALICE")).is_equal_to("alice@example.com")
-    assertpy.assert_that(service.get_user_email("alice")).is_none()
+    assertpy.assert_that(service.get_user_email(object_id.upper())).is_equal_to("alice@example.com")
+    assertpy.assert_that(service.get_user_email(object_id)).is_equal_to("alice@example.com")
+
+
+def test_matches_an_email_shaped_claim_by_its_local_part(cognito_client, user_pool):
+    # The authorizer keeps only the part of the claim before "@", so VEW
+    # knows a user whose claim is "carol@corp.example" as "CAROL".
+    _create_user(cognito_client, user_pool["Id"], "carol@example.com", "carol@corp.example")
+
+    service = cognito_user_directory_service.CognitoUserDirectoryService(
+        cognito_client=cognito_client,
+        user_pool_id=user_pool["Id"],
+        logger=logging.getLogger("test"),
+    )
+
+    assertpy.assert_that(service.get_user_email("CAROL")).is_equal_to("carol@example.com")
+    assertpy.assert_that(service.get_user_email("CAROLINE")).is_none()
 
 
 def test_returns_none_and_logs_when_cognito_raises():
