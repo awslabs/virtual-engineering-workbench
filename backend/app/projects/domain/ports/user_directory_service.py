@@ -15,9 +15,11 @@ class UserDirectoryService(abc.ABC):
     def get_user_email(self, user_tid: str) -> Optional[str]:
         """Return the email of the user identified by ``user_tid``.
 
-        ``user_tid`` is the tenant-internal identifier VEW stores on the IdP
-        user record (``custom:user_tid`` in Cognito). The comparison is
-        case-sensitive on the value as stored by the IdP.
+        ``user_tid`` is the user id VEW stores on assignments: the IdP's
+        user-id claim (``custom:user_tid`` in Cognito) as the authorizer
+        normalises it, the part before any ``@``, uppercased. The IdP keeps
+        the claim as it issued it, so implementations compare the two in
+        that normalised form.
 
         Returns ``None`` if the user is not found or if the lookup fails for
         any reason. Callers MUST treat ``None`` as "email unknown" rather
