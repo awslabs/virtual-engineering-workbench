@@ -411,7 +411,7 @@ If you just deployed VEW and want to see it in action, start here:
 - [Launch a product](docs/launch-a-product.md) — provision any product from the catalog.
 - [Connect to a product](docs/connect-to-a-product.md) — reach your running product via browser, DCV client, or SSH.
 
-More examples (Android Cuttlefish, QEMU/KVM) are in the [examples/](examples/) folder.
+More examples (Android Cuttlefish, QEMU/KVM, remote GPU rendering for Cuttlefish) are in the [examples/](examples/) folder.
 
 ## Extending VEW
 

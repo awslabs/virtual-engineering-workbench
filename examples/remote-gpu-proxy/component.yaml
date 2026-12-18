@@ -1,0 +1,115 @@
+name: Remote GPU Proxy
+description: Installs rgpu-proxy so that Cuttlefish devices on this host render on the GPU of a remote host running rgpu-server
+schemaVersion: 1.0
+
+constants:
+  # The rgpu-proxy packages of rgpu release 2.1.0 (rgpu-proxy_2.1.0_<architecture>.deb), assets of this repository's
+  # GitHub release rgpu-2.1.0. The component installs the one for the build architecture. The SHA-256 pins each
+  # package, so a changed asset fails the build.
+  - RgpuReleaseUrl:
+      type: string
+      value: https://github.com/awslabs/virtual-engineering-workbench/releases/download/rgpu-2.1.0
+  - RgpuProxyAmd64Sha256:
+      type: string
+      value: d1501a164c90745cf451419c27633cb9050ea8ee01ee17e485b595a70345ebba
+  - RgpuProxyArm64Sha256:
+      type: string
+      value: f1818a392b23315c5d2ded254c475511672137c3d6d5c081ba10d3e83bb5c0e6
+  - RgpuProxyDeb:
+      type: string
+      value: /tmp/rgpu-proxy_2.1.0.deb
+  # Every crosvm from this cuttlefish-base on imports the stream_renderer_* functions the Proxy exports.
+  - CuttlefishMinVersion:
+      type: string
+      value: 1.57.0
+
+phases:
+  - name: build
+    steps:
+      # Cuttlefish must be installed before rgpu-proxy: the package's postinst then gives the metrics directory
+      # /var/log/rgpu the group cvdnetwork, so devices can write to it. In a recipe this component follows the
+      # Android Cuttlefish component, which has installed Cuttlefish already, and this step does nothing. Component
+      # testing runs on a plain Ubuntu 24 instance, so the step installs Cuttlefish there from the same apt
+      # repository the Android Cuttlefish component uses.
+      - name: InstallCuttlefishIfMissing
+        action: ExecuteBash
+        timeoutSeconds: 600
+        inputs:
+          commands:
+            - set -euo pipefail
+            - |
+              if dpkg-query -W -f='${Status}' cuttlefish-base 2>/dev/null | grep -F 'install ok installed' >/dev/null; then
+                echo "cuttlefish-base $(dpkg-query -W -f='${Version}' cuttlefish-base) is already installed"
+                exit 0
+              fi
+              export DEBIAN_FRONTEND=noninteractive
+              curl -fsSL https://us-apt.pkg.dev/doc/repo-signing-key.gpg -o /etc/apt/trusted.gpg.d/artifact-registry.asc
+              chmod a+r /etc/apt/trusted.gpg.d/artifact-registry.asc
+              echo "deb https://us-apt.pkg.dev/projects/android-cuttlefish-artifacts android-cuttlefish main" \
+                > /etc/apt/sources.list.d/artifact-registry.list
+              getent group kvm >/dev/null || groupadd --system kvm
+              apt-get -o DPkg::Lock::Timeout=600 update -qq
+              apt-get -o DPkg::Lock::Timeout=600 install -y -qq cuttlefish-base cuttlefish-user
+
+      - name: RequireCuttlefish
+        action: ExecuteBash
+        inputs:
+          commands:
+            - set -euo pipefail
+            - dpkg --compare-versions "$(dpkg-query -W -f='${Version}' cuttlefish-base)" ge "{{ CuttlefishMinVersion }}"
+            - getent group cvdnetwork
+
+      # The package for this architecture from the GitHub release, over HTTPS only (also after the redirect to
+      # GitHub's storage). Build instances without internet access download it from S3 instead (README, "Builds
+      # without internet access").
+      - name: DownloadRgpuProxy
+        action: ExecuteBash
+        inputs:
+          commands:
+            - set -euo pipefail
+            - ARCH=$(dpkg --print-architecture)
+            - curl --fail --silent --show-error --location --proto '=https' --proto-redir '=https' --retry 5 --retry-all-errors -o '{{ RgpuProxyDeb }}' "{{ RgpuReleaseUrl }}/rgpu-proxy_2.1.0_${ARCH}.deb"
+
+      # The package, checked against the SHA-256 for this architecture before install. The Proxy goes to
+      # /usr/lib/rgpu/libgfxstream_backend.so, outside the default library path: only a device started with
+      # LD_LIBRARY_PATH=/usr/lib/rgpu loads it, every other device keeps the stock gfxstream backend.
+      - name: InstallRgpuProxy
+        action: ExecuteBash
+        inputs:
+          commands:
+            - set -euo pipefail
+            - export DEBIAN_FRONTEND=noninteractive
+            - |
+              ARCH=$(dpkg --print-architecture)
+              case "$ARCH" in
+                amd64) SHA256='{{ RgpuProxyAmd64Sha256 }}' ;;
+                arm64) SHA256='{{ RgpuProxyArm64Sha256 }}' ;;
+                *) echo "rgpu-proxy has no package for $ARCH" >&2; exit 1 ;;
+              esac
+              echo "$SHA256  {{ RgpuProxyDeb }}" | sha256sum -c -
+            - apt-get -o DPkg::Lock::Timeout=600 install -y -qq -o Dpkg::Options::=--force-confold '{{ RgpuProxyDeb }}'
+            - rm -f '{{ RgpuProxyDeb }}'
+
+  - name: validate
+    steps:
+      - name: RgpuProxyIsInstalled
+        action: ExecuteBash
+        inputs:
+          commands:
+            - set -euo pipefail
+            - dpkg-query -W -f='${Package} ${Version} ${Architecture} ${Status}\n' rgpu-proxy cuttlefish-base
+            - test "$(dpkg-query -W -f='${Architecture}' rgpu-proxy)" = "$(dpkg --print-architecture)"
+            - test -f /usr/lib/rgpu/libgfxstream_backend.so
+            - test -f /etc/rgpu/proxy.env
+            - for bin in rgpu-probe rgpu-cvd rgpu-cert rgpu-doctor; do command -v "$bin"; done
+            - test "$(stat -c %G /var/log/rgpu)" = cvdnetwork
+
+      # Every device host creates its own key and client certificate after launch (README, Step 4), so the image
+      # must hold none, and the Proxy keeps its default, mTLS.
+      - name: ImageHoldsNoCertificates
+        action: ExecuteBash
+        inputs:
+          commands:
+            - set -euo pipefail
+            - test ! -e /home/ubuntu/.config/rgpu
+            - if grep -E '^RGPU_ENCRYPT=' /etc/rgpu/proxy.env; then echo "proxy.env must keep mTLS on" >&2; exit 1; fi

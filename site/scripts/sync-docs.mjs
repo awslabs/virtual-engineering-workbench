@@ -25,6 +25,8 @@ const PAGES = [
   { src: 'examples/freertos/README.md', page: 'examples/freertos', order: 1, label: 'FreeRTOS virtual target' },
   { src: 'examples/android-cuttlefish/README.md', page: 'examples/android-cuttlefish', order: 2, label: 'Android Cuttlefish' },
   { src: 'examples/qemu-kvm/README.md', page: 'examples/qemu-kvm', order: 3, label: 'QEMU/KVM nested virtualization' },
+  { src: 'examples/remote-gpu-server/README.md', page: 'examples/remote-gpu-server', order: 4, label: 'Remote GPU server' },
+  { src: 'examples/remote-gpu-proxy/README.md', page: 'examples/remote-gpu-proxy', order: 5, label: 'Remote GPU proxy' },
   { src: 'cli/README.md', page: 'tools/cli', order: 1, label: 'VEW CLI' },
   { src: 'CONTRIBUTING.md', page: 'project/contributing', order: 1, label: 'Contributing' },
   { src: 'SECURITY.md', page: 'project/security', order: 2, label: 'Security' },
