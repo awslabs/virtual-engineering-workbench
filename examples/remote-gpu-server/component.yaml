@@ -1,0 +1,315 @@
+name: Remote GPU Server
+description: Installs the NVIDIA 580 server driver and rgpu-server so that Cuttlefish devices on other hosts render on this host's GPU
+schemaVersion: 1.0
+
+constants:
+  # The rgpu-server package of rgpu release 2.1.0, an asset of this repository's GitHub release rgpu-2.1.0. The
+  # SHA-256 pins the package, so a changed asset fails the build.
+  - RgpuReleaseUrl:
+      type: string
+      value: https://github.com/awslabs/virtual-engineering-workbench/releases/download/rgpu-2.1.0
+  - RgpuServerFile:
+      type: string
+      value: rgpu-server_2.1.0_amd64.deb
+  - RgpuServerSha256:
+      type: string
+      value: e945d621677db285b3b56f3cf130dc0e6a74beee2fd173f58feee709981547d8
+  - RgpuServerDeb:
+      type: string
+      value: /tmp/rgpu-server_2.1.0_amd64.deb
+  - NvidiaBranch:
+      type: string
+      value: 580-server
+  # The GPU memory, in MiB, that all sessions share: 15360 for the NVIDIA T4 of a g4dn instance.
+  - GpuMemoryMib:
+      type: string
+      value: "15360"
+
+phases:
+  - name: build
+    steps:
+      # The full server driver, its kernel module built with DKMS for the running kernel. The flavour's header
+      # metapackage (linux-headers-aws) makes DKMS rebuild the module after a kernel upgrade. The build instance
+      # needs no GPU: nothing is loaded here, modules-load.d loads the modules at boot.
+      # - nvidia-driver-<branch> brings the Vulkan ICD; without it Vulkan falls back to llvmpipe.
+      # - xserver-xorg-video-nvidia-<branch> is the X driver of the headless X server rgpu-server runs per GPU.
+      # - vulkan-tools and mesa-utils provide vulkaninfo and glxinfo for rgpu-doctor.
+      # - nvidia_drm needs modeset=1 for the headless X server.
+      # - tls: rgpu-server hands each connection to its worker with kernel TLS, and the kernel loads the tls module
+      #   on demand only for a caller with CAP_NET_ADMIN, which the unprivileged server doesn't have.
+      - name: InstallNvidiaDriver
+        action: ExecuteBash
+        timeoutSeconds: 3600
+        inputs:
+          commands:
+            - set -euo pipefail
+            - export DEBIAN_FRONTEND=noninteractive
+            - KERNEL=$(uname -r)
+            - FLAVOUR=${KERNEL##*-}
+            - apt-get -o DPkg::Lock::Timeout=600 update -qq
+            - apt-get -o DPkg::Lock::Timeout=600 install -y -qq "linux-headers-$KERNEL" "linux-headers-$FLAVOUR"
+            - if apt-cache show "linux-modules-extra-$KERNEL" >/dev/null 2>&1; then apt-get -o DPkg::Lock::Timeout=600 install -y -qq "linux-modules-extra-$KERNEL"; fi
+            - apt-get -o DPkg::Lock::Timeout=600 -o Acquire::http::Timeout=60 -o Acquire::Retries=5 install -y nvidia-dkms-{{ NvidiaBranch }}
+            - apt-get -o DPkg::Lock::Timeout=600 -o Acquire::http::Timeout=60 -o Acquire::Retries=5 install -y --no-install-recommends nvidia-driver-{{ NvidiaBranch }}
+            - apt-get -o DPkg::Lock::Timeout=600 install -y -qq vulkan-tools mesa-utils xserver-xorg-video-nvidia-{{ NvidiaBranch }}
+            - printf 'nvidia\nnvidia_uvm\nnvidia_drm\ntls\n' > /etc/modules-load.d/nvidia.conf
+            - printf 'options nvidia_drm modeset=1\n' > /etc/modprobe.d/rgpu-nvidia-drm.conf
+
+      # The user-space driver must match the kernel module loaded at boot. If unattended-upgrades moves the driver
+      # packages while the old module stays loaded, NVML reports "Driver/library version mismatch" and every new
+      # session fails with VK_ERROR_INCOMPATIBLE_DRIVER until the next reboot. So the NVIDIA packages are held (for
+      # apt upgrade) and excluded from unattended-upgrades (also packages a later driver would add: the entries match
+      # from the start of the package name; Package-Blacklist is the name of unattended-upgrades' option). Everything
+      # else, the kernel included, keeps receiving updates; DKMS builds the held driver for a new kernel. A new driver
+      # comes with a new image.
+      - name: PinNvidiaDriver
+        action: ExecuteBash
+        inputs:
+          commands:
+            - set -euo pipefail
+            - |
+              cat > /etc/apt/apt.conf.d/52rgpu-nvidia-no-unattended-upgrade <<'EOF'
+              // The NVIDIA driver must match the loaded kernel module: it changes with a new image only.
+              Unattended-Upgrade::Package-Blacklist {
+                  "nvidia-";
+                  "libnvidia-";
+                  "xserver-xorg-video-nvidia-";
+              };
+              EOF
+            - PACKAGES=$(dpkg-query -W -f='${Package} ${Status}\n' 'nvidia-*' 'libnvidia-*' 'xserver-xorg-video-nvidia-*' | awk '/ install ok installed$/ {print $1}')
+            - test -n "$PACKAGES"
+            - apt-mark hold $PACKAGES
+
+      # The package from the GitHub release, over HTTPS only (also after the redirect to GitHub's storage). Build
+      # instances without internet access download it from S3 instead (README, "Builds without internet access").
+      - name: DownloadRgpuServer
+        action: ExecuteBash
+        inputs:
+          commands:
+            - set -euo pipefail
+            - curl --fail --silent --show-error --location --proto '=https' --proto-redir '=https' --retry 5 --retry-all-errors -o '{{ RgpuServerDeb }}' '{{ RgpuReleaseUrl }}/{{ RgpuServerFile }}'
+
+      # The package, checked against its SHA-256 before install. Its postinst creates the system user rgpu (in the
+      # render and video groups, with subordinate ids for the sandboxed workers), loads the AppArmor profile that
+      # lets only rgpu-server create user namespaces, creates /etc/rgpu/tls and enables rgpu-server.service and
+      # rgpu-xorg.service. It doesn't start rgpu-server yet: the package holds no gfxstream backend (the next step
+      # fetches them). The headless X servers it starts on the build instance are stopped again, so the image holds
+      # no logs from them.
+      - name: InstallRgpuServer
+        action: ExecuteBash
+        inputs:
+          commands:
+            - set -euo pipefail
+            - export DEBIAN_FRONTEND=noninteractive
+            - echo "{{ RgpuServerSha256 }}  {{ RgpuServerDeb }}" | sha256sum -c -
+            - apt-get -o DPkg::Lock::Timeout=600 install -y -qq -o Dpkg::Options::=--force-confold '{{ RgpuServerDeb }}'
+            - rm -f '{{ RgpuServerDeb }}'
+            - systemctl stop rgpu-server.service 'rgpu-xorg@*.service' rgpu-xorg.service || true
+            - rm -f /var/log/rgpu-server.out /var/log/rgpu-server.err /var/log/rgpu-xorg.*.log
+
+      # The rgpu-server package holds no binaries of Google's. rgpu-cuttlefish-fetch downloads the cuttlefish-base
+      # packages the package lists (/usr/share/rgpu/gfxstream.list: 1.57.0 and 1.57.14) from Google's Cuttlefish apt
+      # repository, fails unless each has the listed SHA-256, and lays out their gfxstream backends in
+      # /usr/lib/rgpu/gfxstream/<commit>/, with each package's copyright in /usr/share/doc/rgpu-server/gfxstream/.
+      # It keeps no package. rgpu-server serves Cuttlefish sessions with them from its first start, at boot. Build
+      # instances without internet access take the packages from S3 instead (README, "Builds without internet
+      # access"). The Android Emulator builds (rgpu-emulator-fetch) aren't fetched: this example serves Cuttlefish.
+      - name: FetchGfxstreamBackends
+        action: ExecuteBash
+        timeoutSeconds: 900
+        inputs:
+          commands:
+            - set -euo pipefail
+            - rgpu-cuttlefish-fetch
+
+      # Only this host type's own values. The defaults cover the rest: the fetched gfxstream backends, mTLS with the
+      # certificate in /etc/rgpu/tls, and port 7443. NVIDIA's shader compiler generates code at run time, so the
+      # workers need executable memory.
+      - name: ConfigureRgpuServer
+        action: ExecuteBash
+        inputs:
+          commands:
+            - set -euo pipefail
+            - ENV=/etc/rgpu/server.env
+            - sed -i -E '/^RGPU_(GPU_MEMORY_MIB|ALLOW_EXECUTABLE_MEMORY)=/d' "$ENV"
+            - printf 'RGPU_GPU_MEMORY_MIB=%s\nRGPU_ALLOW_EXECUTABLE_MEMORY=true\n' '{{ GpuMemoryMib }}' >> "$ENV"
+
+      # nouveau binds the GPU during early boot, from the initramfs, and the NVIDIA module then can't attach to it
+      # ("GPU ... is already bound to nouveau"). rgpu-server's modprobe configuration keeps nouveau from loading, but
+      # only once it is in the initramfs does that hold at boot. This file (blacklist is modprobe's keyword) goes into
+      # the initramfs of every installed kernel, so an instance launched from the image boots with the NVIDIA
+      # driver, without a reboot.
+      - name: KeepNouveauOffTheGpu
+        action: ExecuteBash
+        inputs:
+          commands:
+            - set -euo pipefail
+            - printf 'blacklist nouveau\nblacklist lbm-nouveau\noptions nouveau modeset=0\nalias nouveau off\n' > /etc/modprobe.d/rgpu-nouveau-off.conf
+            - update-initramfs -u -k all
+
+      # Under a light load the T4 drops its graphics clock, and every scanout read and GPU sync waits longer. This
+      # unit locks the clock to its maximum at every boot, before rgpu-server starts. The build instance may have no
+      # GPU, so the unit is only installed and enabled here.
+      - name: LockGpuClocks
+        action: ExecuteBash
+        inputs:
+          commands:
+            - set -euo pipefail
+            - |
+              cat > /etc/systemd/system/rgpu-gpu-clocks.service <<'EOF'
+              [Unit]
+              Description=Lock the NVIDIA graphics clock to its maximum for rgpu-server
+              After=systemd-modules-load.service
+              Before=rgpu-server.service
+
+              [Service]
+              Type=oneshot
+              RemainAfterExit=yes
+              ExecStart=/usr/bin/nvidia-smi -pm 1
+              ExecStart=/bin/sh -c 'nvidia-smi -lgc "$(nvidia-smi --query-gpu=clocks.max.gr --format=csv,noheader,nounits | head -1)"'
+              ExecStop=/usr/bin/nvidia-smi -rgc
+
+              [Install]
+              WantedBy=multi-user.target
+              EOF
+            - systemctl daemon-reload
+            - systemctl enable rgpu-gpu-clocks.service
+
+      # gfxstream exports every ColorBuffer and GPU fence as a file descriptor, and the workers inherit the soft
+      # RLIMIT_NOFILE of the unit, so soft = hard.
+      - name: RaiseOpenFilesLimit
+        action: ExecuteBash
+        inputs:
+          commands:
+            - set -euo pipefail
+            - mkdir -p /etc/systemd/system/rgpu-server.service.d
+            - |
+              cat > /etc/systemd/system/rgpu-server.service.d/50-nofile.conf <<'EOF'
+              [Service]
+              LimitNOFILE=524288:524288
+              EOF
+            - systemctl daemon-reload
+
+  - name: validate
+    steps:
+      - name: NvidiaDriverIsInstalled
+        action: ExecuteBash
+        inputs:
+          commands:
+            - set -euo pipefail
+            - dpkg-query -W -f='${Package} ${Version} ${Status}\n' nvidia-dkms-{{ NvidiaBranch }} nvidia-driver-{{ NvidiaBranch }} xserver-xorg-video-nvidia-{{ NvidiaBranch }} vulkan-tools mesa-utils
+            - DKMS_STATUS=$(dkms status -m nvidia-srv -k "$(uname -r)")
+            - echo "$DKMS_STATUS"
+            - case "$DKMS_STATUS" in *installed*) ;; *) echo "nvidia module not built for $(uname -r)"; exit 1 ;; esac
+            - test -n "$(find /usr/share/vulkan/icd.d -name 'nvidia_icd*.json')"
+            - grep -qx nvidia_drm /etc/modules-load.d/nvidia.conf
+            - grep -qx tls /etc/modules-load.d/nvidia.conf
+            - grep -qx 'options nvidia_drm modeset=1' /etc/modprobe.d/rgpu-nvidia-drm.conf
+            - modinfo -n tls
+
+      - name: NvidiaDriverIsPinned
+        action: ExecuteBash
+        inputs:
+          commands:
+            - set -euo pipefail
+            - |
+              HELD=$(apt-mark showhold)
+              for pkg in nvidia-dkms-{{ NvidiaBranch }} nvidia-driver-{{ NvidiaBranch }} \
+                xserver-xorg-video-nvidia-{{ NvidiaBranch }} libnvidia-gl-{{ NvidiaBranch }}; do
+                if ! echo "$HELD" | grep -x "$pkg" >/dev/null; then
+                  echo "$pkg is not held" >&2
+                  exit 1
+                fi
+              done
+              # unattended-upgrades reads the packages it skips from the apt configuration
+              CONFIG=$(apt-config dump)
+              for prefix in nvidia- libnvidia- xserver-xorg-video-nvidia-; do
+                if ! echo "$CONFIG" | grep -F "Unattended-Upgrade::Package-Blacklist:: \"$prefix\";" >/dev/null; then
+                  echo "unattended-upgrades does not exclude $prefix" >&2
+                  exit 1
+                fi
+              done
+              echo "NVIDIA driver $(dpkg-query -W -f='${Version}' nvidia-driver-{{ NvidiaBranch }}) held and excluded from unattended-upgrades"
+
+      - name: NouveauIsOffAtBoot
+        action: ExecuteBash
+        inputs:
+          commands:
+            - set -euo pipefail
+            - |
+              for vmlinuz in /boot/vmlinuz-*; do
+                version=${vmlinuz#/boot/vmlinuz-}
+                if ! lsinitramfs "/boot/initrd.img-$version" | grep -F etc/modprobe.d/rgpu-nouveau-off.conf >/dev/null; then
+                  echo "the initramfs of $version lets nouveau load" >&2
+                  exit 1
+                fi
+                echo "the initramfs of $version keeps nouveau off"
+              done
+
+      - name: RgpuServerIsInstalled
+        action: ExecuteBash
+        inputs:
+          commands:
+            - set -euo pipefail
+            - dpkg-query -W -f='${Package} ${Version} ${Status}\n' rgpu-server
+            - for bin in rgpu-server rgpu-cert rgpu-doctor rgpu-cuttlefish-fetch; do command -v "$bin"; done
+            - test -f /usr/lib/x86_64-linux-gnu/librgpu_memory_cap_layer.so
+            - test -f /usr/share/vulkan/implicit_layer.d/rgpu_memory_cap.json
+            - test -f /etc/apparmor.d/rgpu-server
+            - test "$(systemctl is-enabled rgpu-server.service)" = enabled
+            - test "$(systemctl is-enabled rgpu-xorg.service)" = enabled
+            - GROUPS_OF_RGPU=$(id -nG rgpu)
+            - case " $GROUPS_OF_RGPU " in *" render "*) ;; *) echo "rgpu is not in render"; exit 1 ;; esac
+            - case " $GROUPS_OF_RGPU " in *" video "*) ;; *) echo "rgpu is not in video"; exit 1 ;; esac
+            - grep -q '^rgpu:' /etc/subuid
+            - grep -q '^rgpu:' /etc/subgid
+            - grep -qx 'RGPU_GPU_MEMORY_MIB={{ GpuMemoryMib }}' /etc/rgpu/server.env
+            - grep -qx 'RGPU_ALLOW_EXECUTABLE_MEMORY=true' /etc/rgpu/server.env
+
+      # Every gfxstream version the package lists is laid out with the files, and the SHA-256s, the package was built
+      # with, and with the copyright of the cuttlefish-base package it came from.
+      - name: GfxstreamBackendsAreFetched
+        action: ExecuteBash
+        inputs:
+          commands:
+            - set -euo pipefail
+            - |
+              grep -v -E '^[[:space:]]*(#|$)' /usr/share/rgpu/gfxstream.list | while read -r commit version _; do
+                test "$(cat "/usr/lib/rgpu/gfxstream/$commit/cuttlefish-base-version")" = "$version"
+                test -f "/usr/lib/rgpu/gfxstream/$commit/libgfxstream_backend.so"
+                echo "gfxstream $commit, from cuttlefish-base $version"
+              done
+            - |
+              SUMS=/usr/share/rgpu/gfxstream.sha256sums
+              sed -n 's|^\([0-9a-f]\{64\}\)  \([0-9a-f]\{40\}\)/usr/lib/cuttlefish-common/\(.*/\)*\([^/]*\)$|\1  \2/\4|p' "$SUMS" |
+                (cd /usr/lib/rgpu/gfxstream && sha256sum --check --strict -)
+              sed -n 's|^\([0-9a-f]\{64\}\)  \([0-9a-f]\{40\}\)/usr/share/doc/cuttlefish-base/copyright$|\1  \2/cuttlefish-base.copyright|p' "$SUMS" |
+                (cd /usr/share/doc/rgpu-server/gfxstream && sha256sum --check --strict -)
+
+      # Every GPU host creates its own CA and server certificate after launch (README, Step 5), so the image must
+      # hold no key and no certificate, and the server keeps its default, mTLS.
+      - name: ImageHoldsNoCertificates
+        action: ExecuteBash
+        inputs:
+          commands:
+            - set -euo pipefail
+            - test "$(stat -c '%U:%G %a' /etc/rgpu/tls)" = "root:rgpu 750"
+            - test -z "$(ls -A /etc/rgpu/tls)"
+            - test ! -e /etc/rgpu/pki
+            - if grep -E '^RGPU_ENCRYPT=' /etc/rgpu/server.env; then echo "server.env must keep mTLS on" >&2; exit 1; fi
+
+      - name: GpuClockLockIsEnabled
+        action: ExecuteBash
+        inputs:
+          commands:
+            - set -euo pipefail
+            - test "$(systemctl is-enabled rgpu-gpu-clocks.service)" = enabled
+            - grep -q -- '-lgc' /etc/systemd/system/rgpu-gpu-clocks.service
+
+      - name: OpenFilesLimitIsRaised
+        action: ExecuteBash
+        inputs:
+          commands:
+            - set -euo pipefail
+            - test "$(systemctl show rgpu-server.service -p LimitNOFILESoft --value)" = 524288
+            - test "$(systemctl show rgpu-server.service -p LimitNOFILE --value)" = 524288
