@@ -36,9 +36,10 @@ The packages are assets of this repository's GitHub release [`rgpu-2.1.0`](https
 
 | Asset | SHA-256 |
 |------|---------|
-| `rgpu-server_2.1.0_amd64.deb` | `e945d621677db285b3b56f3cf130dc0e6a74beee2fd173f58feee709981547d8` |
-| `rgpu-proxy_2.1.0_amd64.deb` | `d1501a164c90745cf451419c27633cb9050ea8ee01ee17e485b595a70345ebba` |
-| `rgpu-proxy_2.1.0_arm64.deb` | `f1818a392b23315c5d2ded254c475511672137c3d6d5c081ba10d3e83bb5c0e6` |
+| [`rgpu-server_2.1.0_amd64.deb`](https://github.com/awslabs/virtual-engineering-workbench/releases/download/rgpu-2.1.0/rgpu-server_2.1.0_amd64.deb) | `e945d621677db285b3b56f3cf130dc0e6a74beee2fd173f58feee709981547d8` |
+| [`rgpu-proxy_2.1.0_amd64.deb`](https://github.com/awslabs/virtual-engineering-workbench/releases/download/rgpu-2.1.0/rgpu-proxy_2.1.0_amd64.deb) | `d1501a164c90745cf451419c27633cb9050ea8ee01ee17e485b595a70345ebba` |
+| [`rgpu-proxy_2.1.0_arm64.deb`](https://github.com/awslabs/virtual-engineering-workbench/releases/download/rgpu-2.1.0/rgpu-proxy_2.1.0_arm64.deb) | `f1818a392b23315c5d2ded254c475511672137c3d6d5c081ba10d3e83bb5c0e6` |
+| [`SHA256SUMS`](https://github.com/awslabs/virtual-engineering-workbench/releases/download/rgpu-2.1.0/SHA256SUMS) | the SHA-256s of the three packages |
 
 The packages hold only rgpu's own binaries. Since rgpu 2.0.0, the GPU host gets the gfxstream backends from Google's `cuttlefish-base` packages (see [What it installs](#what-it-installs)).
 
@@ -158,6 +159,7 @@ If the build and test instances can't reach GitHub and Google's Cuttlefish apt r
 ```bash
 BUCKET=s3://proserve-wb-artifacts-storage-dev/rgpu/2.1.0
 CF=https://us-apt.pkg.dev/projects/android-cuttlefish-artifacts/pool/android-cuttlefish
+curl -fLO https://github.com/awslabs/virtual-engineering-workbench/releases/download/rgpu-2.1.0/rgpu-server_2.1.0_amd64.deb
 curl -fLO "$CF/cuttlefish-base_1.57.0_amd64_53ea4e089e7561f5ce7788bf588adbda.deb"
 curl -fLO "$CF/cuttlefish-base_1.57.14_amd64_7d2f94796e6e16600a6ea5876ec70dfb.deb"
 aws s3 cp rgpu-server_2.1.0_amd64.deb "$BUCKET/"
@@ -207,18 +209,17 @@ The NVIDIA driver changes only with a new image: change `NvidiaBranch` in a new 
 
 ### Publishing an rgpu release (maintainers)
 
-The components download from the release, so publish it before the change that points the components at it is merged. Give the packages short names, write `SHA256SUMS`, and create the release:
+The components download from the release, so publish it before the change that points the components at it is merged. Copy the release's three packages to short names, write `SHA256SUMS`, and create the GitHub release:
 
 ```bash
-cp rgpu-server_2.1.0+git20261218101702.4394f52_amd64.deb rgpu-server_2.1.0_amd64.deb
-cp rgpu-proxy_2.1.0+git20261218101702.4394f52_amd64.deb rgpu-proxy_2.1.0_amd64.deb
-cp rgpu-proxy_2.1.0+git20261218101702.4394f52_arm64.deb rgpu-proxy_2.1.0_arm64.deb
-sha256sum rgpu-server_2.1.0_amd64.deb rgpu-proxy_2.1.0_amd64.deb rgpu-proxy_2.1.0_arm64.deb > SHA256SUMS
-
-gh release create rgpu-2.1.0 --repo awslabs/virtual-engineering-workbench --target main \
-  --title "rgpu 2.1.0" \
+V=2.2.0   # the new rgpu release
+cp rgpu-server_$V+git*_amd64.deb rgpu-server_${V}_amd64.deb
+cp rgpu-proxy_$V+git*_amd64.deb rgpu-proxy_${V}_amd64.deb
+cp rgpu-proxy_$V+git*_arm64.deb rgpu-proxy_${V}_arm64.deb
+sha256sum rgpu-server_${V}_amd64.deb rgpu-proxy_${V}_amd64.deb rgpu-proxy_${V}_arm64.deb > SHA256SUMS
+gh release create "rgpu-$V" --repo awslabs/virtual-engineering-workbench --target main --title "rgpu $V" \
   --notes "Remote GPU packages for the remote-gpu-server and remote-gpu-proxy examples." \
-  rgpu-server_2.1.0_amd64.deb rgpu-proxy_2.1.0_amd64.deb rgpu-proxy_2.1.0_arm64.deb SHA256SUMS
+  rgpu-server_${V}_amd64.deb rgpu-proxy_${V}_amd64.deb rgpu-proxy_${V}_arm64.deb SHA256SUMS
 ```
 
-Check that `SHA256SUMS` matches the SHA-256 constants of both components.
+Then update the release URL, the file names and the SHA-256s from `SHA256SUMS` in both components, in this README's [package table](#the-rgpu-packages) and in the remote-gpu-proxy README.

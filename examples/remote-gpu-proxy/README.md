@@ -16,7 +16,14 @@ It's a component-only example. It goes into the recipe of the [android-cuttlefis
 - `/var/log/rgpu` for the Proxy's metrics, writable by the group `cvdnetwork`.
 - Cuttlefish (`cuttlefish-base` and `cuttlefish-user` from the Cuttlefish apt repository), only if it isn't installed yet. Component testing needs it, because it runs on a plain Ubuntu 24 instance. In the recipe, the Android Cuttlefish component installs Cuttlefish first and this step does nothing.
 
-The component supports amd64 and arm64. It downloads the package for the build instance's architecture from this repository's GitHub release [`rgpu-2.1.0`](https://github.com/awslabs/virtual-engineering-workbench/releases/tag/rgpu-2.1.0) and checks it against the SHA-256 it pins. [The rgpu packages](../remote-gpu-server/README.md#the-rgpu-packages) lists the assets.
+The component supports amd64 and arm64. It downloads the package for the build instance's architecture from this repository's GitHub release [`rgpu-2.1.0`](https://github.com/awslabs/virtual-engineering-workbench/releases/tag/rgpu-2.1.0) and checks it against the SHA-256 it pins:
+
+| Asset | SHA-256 |
+|------|---------|
+| [`rgpu-proxy_2.1.0_amd64.deb`](https://github.com/awslabs/virtual-engineering-workbench/releases/download/rgpu-2.1.0/rgpu-proxy_2.1.0_amd64.deb) | `d1501a164c90745cf451419c27633cb9050ea8ee01ee17e485b595a70345ebba` |
+| [`rgpu-proxy_2.1.0_arm64.deb`](https://github.com/awslabs/virtual-engineering-workbench/releases/download/rgpu-2.1.0/rgpu-proxy_2.1.0_arm64.deb) | `f1818a392b23315c5d2ded254c475511672137c3d6d5c081ba10d3e83bb5c0e6` |
+
+[The rgpu packages](../remote-gpu-server/README.md#the-rgpu-packages) lists all assets of the release.
 
 The image holds no keys or certificates, and the validation phase checks this. Each device host creates its own key and requests its certificate after launch (Step 4).
 
@@ -168,7 +175,14 @@ On the GPU host, `grep session_start /var/log/rgpu-server.err` lists the session
 
 ## Builds without internet access
 
-If the build and test instances can't reach GitHub, put the package for your architecture into the VEW artifacts storage bucket, as in [remote-gpu-server](../remote-gpu-server/README.md#builds-without-internet-access), and replace the `DownloadRgpuProxy` step in a copy of `component.yaml` with an S3 download to the same file. The next step still checks the SHA-256:
+If the build and test instances can't reach GitHub, put the package for your architecture into the VEW artifacts storage bucket, as in [remote-gpu-server](../remote-gpu-server/README.md#builds-without-internet-access):
+
+```bash
+curl -fLO https://github.com/awslabs/virtual-engineering-workbench/releases/download/rgpu-2.1.0/rgpu-proxy_2.1.0_amd64.deb
+aws s3 cp rgpu-proxy_2.1.0_amd64.deb s3://proserve-wb-artifacts-storage-dev/rgpu/2.1.0/
+```
+
+Then replace the `DownloadRgpuProxy` step in a copy of `component.yaml` with an S3 download to the same file. The next step still checks the SHA-256:
 
 ```yaml
       - name: DownloadRgpuProxy
