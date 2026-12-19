@@ -10,11 +10,23 @@ _USER_TID_ATTRIBUTE = "custom:user_tid"
 _EMAIL_ATTRIBUTE = "email"
 
 
+def _vew_user_id(user_tid: str) -> str:
+    """Return the user id VEW knows a ``custom:user_tid`` claim by.
+
+    The same rule as the authorizer's ``JWTAuthorizer.__sanitize_user_name``,
+    which makes the id stored on assignments: the part before any ``@``,
+    uppercased. Cognito keeps the claim as the IdP issued it (an Entra ID
+    object id is lowercase), so both sides are compared in this form.
+    """
+    return user_tid.split("@")[0].upper()
+
+
 class CognitoUserDirectoryService(user_directory_service.UserDirectoryService):
     """Cognito-backed implementation of ``UserDirectoryService``.
 
     Looks up the ``email`` attribute for the Cognito user whose
-    ``custom:user_tid`` matches the supplied tenant-internal user id.
+    ``custom:user_tid`` is the supplied user id once both are normalised the
+    way VEW makes user ids (see ``_vew_user_id``).
 
     Cognito does not support server-side filtering on custom attributes via
     ``ListUsers --filter``, so this adapter paginates through the pool and
@@ -42,6 +54,8 @@ class CognitoUserDirectoryService(user_directory_service.UserDirectoryService):
         if not user_tid:
             return None
 
+        wanted = _vew_user_id(user_tid)
+
         try:
             paginator = self._client.get_paginator("list_users")
             pages = paginator.paginate(
@@ -54,7 +68,8 @@ class CognitoUserDirectoryService(user_directory_service.UserDirectoryService):
                 for cognito_user in page.get("Users", []):
                     attributes = {attr["Name"]: attr.get("Value") for attr in cognito_user.get("Attributes", [])}
 
-                    if attributes.get(_USER_TID_ATTRIBUTE) == user_tid:
+                    candidate = attributes.get(_USER_TID_ATTRIBUTE)
+                    if candidate and _vew_user_id(candidate) == wanted:
                         return attributes.get(_EMAIL_ATTRIBUTE)
 
             self._logger.info(
