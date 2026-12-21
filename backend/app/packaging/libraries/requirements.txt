@@ -103,9 +103,9 @@ mypy-boto3-ec2==1.44.16 \
     --hash=sha256:aad63aaa919e50a53a6d110ea7012eeb6fff81315059f4c5195e01209f53e915 \
     --hash=sha256:d0fcbb13f849f5675633c715d06e7582b7330340d3fc0cd12c5a51942edf65e7
     # via -r requirements.in
-mypy-boto3-iam==1.43.64 \
-    --hash=sha256:11453be6767d889cc2ee3ed21423633c161737a31469cee1670f5e93392ddf39 \
-    --hash=sha256:7755c53ac87c857038891fccf4dfc5291139abf4a9a7d871d35f38dcaeb3c0a0
+mypy-boto3-iam==1.44.20 \
+    --hash=sha256:57633ab9903f52fbdc45ee7f0df01f10e1d7d85aac0cb2e9f26483816bcba90f \
+    --hash=sha256:91ea860a473a6bf7ff6672dd1b0929fea6a2acf9f8db331ba744ef8ba56f130f
     # via -r requirements.in
 mypy-boto3-imagebuilder==1.43.37 \
     --hash=sha256:7e3f5c34ce10567f48a3e582da6409e813168f8227a9623235308624533c7cb4 \
