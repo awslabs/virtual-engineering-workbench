@@ -2695,12 +2695,12 @@ __metadata:
   languageName: node
   linkType: hard
 
-"aws-cdk@npm:2.1149.0":
-  version: 2.1149.0
-  resolution: "aws-cdk@npm:2.1149.0"
+"aws-cdk@npm:2.1150.0":
+  version: 2.1150.0
+  resolution: "aws-cdk@npm:2.1150.0"
   bin:
     cdk: bin/cdk
-  checksum: 10c0/fefe7f67e8ab71123d86f8d46425a442eb95de3469a07db45d12be2d860184a31815961ebccf9b14592b83cf0cef82a7c99ebf42b63b5e7140a569d24c675028
+  checksum: 10c0/c6d723c5ee385d7dcde0b4f882de31111b36eaabe9785232b1aa9b276b4b3c6945eb6b79775ea09f0f57a42622e43dad37e4ff41f01aaac91fdb33110a20b53a
   languageName: node
   linkType: hard
 
@@ -6211,7 +6211,7 @@ __metadata:
     "@types/node": "npm:^24.10.13"
     "@typescript-eslint/eslint-plugin": "npm:^8.56.1"
     "@typescript-eslint/parser": "npm:^8.56.1"
-    aws-cdk: "npm:2.1149.0"
+    aws-cdk: "npm:2.1150.0"
     aws-cdk-lib: "npm:2.278.0"
     aws-lambda: "npm:^1.0.7"
     aws-sdk-client-mock: "npm:^4.1.0"
