@@ -1186,11 +1186,11 @@ wheels = [
 
 [[package]]
 name = "mypy-boto3-cloudformation"
-version = "1.44.15"
+version = "1.44.22"
 source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/b3/a7/44b461b8bbf0b932488e18b4e5ecc643d1146244c6ab4922a4f6477be7b9/mypy_boto3_cloudformation-1.44.15.tar.gz", hash = "sha256:2406cf9e014bde7f7d588c2c0ded425fa84c1f56cd49495a68411c2a1d89169c", size = 62624, upload-time = "2026-11-30T09:54:16.745Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/7e/0e/270f048f7c50cf1c0d2303225fc75fada3e9192b107cc75ed6728d999764/mypy_boto3_cloudformation-1.44.22.tar.gz", hash = "sha256:55bfe87dcaf6e7a71772370d8f1b06c3f1f34c4c30d6f9360422626598678cd0", size = 63123, upload-time = "2026-12-10T08:04:28.167Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/e6/1e/5410d9bff66dd29d05b28995a8e2b6054fb3d7e1f7d1b27e9f034ffdf10f/mypy_boto3_cloudformation-1.44.15-py3-none-any.whl", hash = "sha256:493f28d472b3fcf8d694dae065459b3626e90d180f6e5b962a908f53b56b23cb", size = 73725, upload-time = "2026-11-30T09:54:15.474Z" },
+    { url = "https://files.pythonhosted.org/packages/59/d1/21f7bcce03e18f95be2cab398c7fbfe9f8600a56831f809ecf908b5a6027/mypy_boto3_cloudformation-1.44.22-py3-none-any.whl", hash = "sha256:831e43db15fddf0ebf23bab0c334d3e6ede67b494e460d14c2811bc8baed3e03", size = 74280, upload-time = "2026-12-10T08:04:27.075Z" },
 ]
 
 [[package]]

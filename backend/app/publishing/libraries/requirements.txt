@@ -95,9 +95,9 @@ markupsafe==3.0.3 \
     --hash=sha256:f9e130248f4462aaa8e2552d547f36ddadbeaa573879158d721bbd33dfe4743a \
     --hash=sha256:fed51ac40f757d41b7c48425901843666a6677e3e8eb0abcff09e4ba6e664f50
     # via jinja2
-mypy-boto3-cloudformation==1.44.15 \
-    --hash=sha256:2406cf9e014bde7f7d588c2c0ded425fa84c1f56cd49495a68411c2a1d89169c \
-    --hash=sha256:493f28d472b3fcf8d694dae065459b3626e90d180f6e5b962a908f53b56b23cb
+mypy-boto3-cloudformation==1.44.22 \
+    --hash=sha256:55bfe87dcaf6e7a71772370d8f1b06c3f1f34c4c30d6f9360422626598678cd0 \
+    --hash=sha256:831e43db15fddf0ebf23bab0c334d3e6ede67b494e460d14c2811bc8baed3e03
     # via -r requirements.in
 mypy-boto3-codecommit==1.44.0 \
     --hash=sha256:648e462789d4f7213ff6dcf953429f7014db4dcf26f98c83c22a990705849c25 \
