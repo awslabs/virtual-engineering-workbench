@@ -162,19 +162,19 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@aws-sdk/client-cognito-identity-provider@npm:^3.1185.0":
-  version: 3.1185.0
-  resolution: "@aws-sdk/client-cognito-identity-provider@npm:3.1185.0"
+"@aws-sdk/client-cognito-identity-provider@npm:^3.1189.0":
+  version: 3.1189.0
+  resolution: "@aws-sdk/client-cognito-identity-provider@npm:3.1189.0"
   dependencies:
-    "@aws-sdk/core": "npm:^3.981.3"
-    "@aws-sdk/credential-provider-node": "npm:^3.972.101"
+    "@aws-sdk/core": "npm:^3.981.4"
+    "@aws-sdk/credential-provider-node": "npm:^3.972.102"
     "@aws-sdk/types": "npm:^3.975.2"
     "@smithy/core": "npm:^3.42.0"
     "@smithy/fetch-http-handler": "npm:^5.8.1"
     "@smithy/node-http-handler": "npm:^4.14.2"
     "@smithy/types": "npm:^4.21.0"
     tslib: "npm:^2.6.2"
-  checksum: 10c0/84cea16a64d47dd446506e704ca932f5288b39f615a1435149d2254ef3a554ad6799aaa4fa4a799c7a939f1fd9f600b74a1b4ba26a53fede96d6883424aa729b
+  checksum: 10c0/809298e5377756153c0f89ccc4fabe3b14fa24fc0e66463f19557e3e115a7d47fff74156836b9c9a38c8d70d97d3f667d9ecdb3baa37d218595d9a0e9cd3993e
   languageName: node
   linkType: hard
 
@@ -6194,7 +6194,7 @@ __metadata:
     "@aws-lambda-powertools/metrics": "npm:^2.36.0"
     "@aws-lambda-powertools/parameters": "npm:^2.36.0"
     "@aws-sdk/client-cloudwatch-logs": "npm:^3.1185.0"
-    "@aws-sdk/client-cognito-identity-provider": "npm:^3.1185.0"
+    "@aws-sdk/client-cognito-identity-provider": "npm:^3.1189.0"
     "@aws-sdk/client-ec2": "npm:^3.1185.0"
     "@aws-sdk/client-lambda": "npm:^3.1185.0"
     "@aws-sdk/client-s3": "npm:^3.1185.0"
