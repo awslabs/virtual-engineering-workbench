@@ -107,9 +107,9 @@ mypy-boto3-iam==1.44.20 \
     --hash=sha256:57633ab9903f52fbdc45ee7f0df01f10e1d7d85aac0cb2e9f26483816bcba90f \
     --hash=sha256:91ea860a473a6bf7ff6672dd1b0929fea6a2acf9f8db331ba744ef8ba56f130f
     # via -r requirements.in
-mypy-boto3-imagebuilder==1.43.37 \
-    --hash=sha256:7e3f5c34ce10567f48a3e582da6409e813168f8227a9623235308624533c7cb4 \
-    --hash=sha256:e8d2ce72af25acc0c1825fa868fac649b3da1f339b1aadaf258ccf9cd4053024
+mypy-boto3-imagebuilder==1.44.3 \
+    --hash=sha256:08c460f6f27eae531747e0daea70be5baf50beedb43aaee8574513daf9820bab \
+    --hash=sha256:098cbbb6171485bc5b430da90930f8de10c54bc7b9e53770a42aa2b9ebdd9706
     # via -r requirements.in
 mypy-boto3-license-manager==1.43.120 \
     --hash=sha256:abe61b78b9d0ac6a11740a79a351aee5bc0a17f5bbc53eab59e98aa50f8b60b4 \
