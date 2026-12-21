@@ -1258,11 +1258,11 @@ wheels = [
 
 [[package]]
 name = "mypy-boto3-imagebuilder"
-version = "1.43.5"
+version = "1.44.3"
 source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/5a/50/f594bb8f4d8f1982643636a6813d869efbd708d63eeefb19fa464f240257/mypy_boto3_imagebuilder-1.43.5.tar.gz", hash = "sha256:7d49650859b2aa5eb07dce538a3ab00dabc7bcbf010f1a6b53462af8c1b69e66", size = 48858, upload-time = "2026-05-06T20:47:38.454Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/e0/43/19b1c4555b619a503ff94911d2ed91b95d471d65af19a15efaa84729586c/mypy_boto3_imagebuilder-1.44.3.tar.gz", hash = "sha256:08c460f6f27eae531747e0daea70be5baf50beedb43aaee8574513daf9820bab", size = 50923, upload-time = "2026-11-13T21:35:45.712Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/f2/fb/fbc2fa442a80c82b78f2a2f2206e59bcc064a80ca5a11dbecde4f4f765a4/mypy_boto3_imagebuilder-1.43.5-py3-none-any.whl", hash = "sha256:91df318fe8b11c6d8fb63a319cadacc65c767d433fe90ab452999c4078ff6667", size = 53326, upload-time = "2026-05-06T20:47:35.671Z" },
+    { url = "https://files.pythonhosted.org/packages/ea/41/911097118acfa22e80383706a173ebb75b00e37ecd2042a29b2a9db0e64e/mypy_boto3_imagebuilder-1.44.3-py3-none-any.whl", hash = "sha256:098cbbb6171485bc5b430da90930f8de10c54bc7b9e53770a42aa2b9ebdd9706", size = 56662, upload-time = "2026-11-13T21:35:42.874Z" },
 ]
 
 [[package]]
