@@ -56,8 +56,19 @@ def test_get_session_credentials_assumes_the_role_narrowed_to_the_instance():
                 "Resource": [
                     "arn:aws:ec2:eu-west-1:001234567890:instance/i-0123",
                     "arn:aws:ssm:eu-west-1:001234567890:document/SSM-SessionManagerRunShell",
+                    "arn:aws:ssm:eu-west-1::document/AWS-StartSSHSession",
+                    "arn:aws:ssm:eu-west-1::document/AWS-StartPortForwardingSession",
                 ],
             },
+            {
+                "Effect": "Allow",
+                "Action": "ssm:SendCommand",
+                "Resource": [
+                    "arn:aws:ec2:eu-west-1:001234567890:instance/i-0123",
+                    "arn:aws:ssm:eu-west-1:001234567890:document/VEW-SshPublicKey",
+                ],
+            },
+            {"Effect": "Allow", "Action": "ssm:GetCommandInvocation", "Resource": "*"},
             {
                 "Effect": "Allow",
                 "Action": ["ssm:TerminateSession", "ssm:ResumeSession", "ssmmessages:OpenDataChannel"],

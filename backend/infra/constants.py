@@ -125,3 +125,8 @@ MCP_GATEWAY_OAUTH_REDIRECT_URIS = [
 
 MCP_AGENTCORE_COMPONENT_NAME = "mcp-gateway-agentcore"
 MCP_AGENTCORE_SPEC_BUCKET_NAME = "mcp-specs"
+
+# The Command document, in each workbench account, that lets an SSH public key log in to a workbench for five minutes.
+# Provisioning names it in the session policy (app/provisioning/domain/model/session_credentials.py). The usecase stack
+# keeps its own copy because the account onboarding image does not carry app/provisioning.
+SSH_PUBLIC_KEY_DOCUMENT_NAME = "VEW-SshPublicKey"

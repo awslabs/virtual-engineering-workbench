@@ -73,4 +73,15 @@ A terminal through AWS Systems Manager. It needs no SSH key and no open port, an
 
 The shell starts as `ssm-user`. Run `sudo -iu ubuntu`, or the product's own user, to switch.
 
+The same credentials can carry SSH over the session, so an SSH client reaches the product with no open port: as the client's proxy command, use `aws ssm start-session --target <instance-id> --document-name AWS-StartSSHSession --parameters portNumber=22` with the credentials in its environment. They can also forward a port of the product to your machine with `AWS-StartPortForwardingSession`. They cannot forward to any other host. Session Manager logs that such a session took place, but not what passed through it, as it does for a shell; a deployment that relies on shell session logs should know that SSH and forwarded ports are not in them.
+
+SSH over the session logs in with your own key. Before you connect, let your public key log in as `ubuntu` for five minutes:
+
+```bash
+aws ssm send-command --instance-ids <instance-id> --document-name VEW-SshPublicKey \
+  --parameters publicKey="$(cut -d' ' -f1,2 ~/.ssh/id_ed25519.pub)"
+```
+
+The key is accepted for new logins until those five minutes are up; a connection already open stays up. The credentials may send this one command, and only to their own instance. It needs no SSH key from VEW, so it works with SSH turned off for the deployment. The product's own SSH key (see [SSH](#ssh)) works too, while SSH is turned on.
+
 Administrators turn the option on in the provisioning API's feature toggles parameter, `/<prefix>-provisioning-api-<environment>/feature-toggles`, with an entry for `SessionManagerConnectionOption`. Set `enabled` to `true` for everyone, or list upper-case user IDs in `userOverrides` to try it with a few users first.
