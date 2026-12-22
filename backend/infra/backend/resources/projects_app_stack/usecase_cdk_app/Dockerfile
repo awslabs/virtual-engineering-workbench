@@ -6,7 +6,7 @@ COPY .cdk.staging /.cdk.staging
 COPY requirements.txt /.cdk.staging/requirements.txt
 WORKDIR /.cdk.staging
 
-RUN apk add --update bash nodejs~=24 npm rsync
+RUN apk add --update bash nodejs~=26 npm rsync
 RUN mv -f cdk-usecase.json cdk.json
 RUN npm install --location=global aws-cdk@2.1133.0
 RUN uv pip install --system --requirement requirements.txt
