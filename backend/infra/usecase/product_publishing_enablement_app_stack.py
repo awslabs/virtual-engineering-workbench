@@ -1,10 +1,57 @@
+import pathlib
+
 import aws_cdk
 import cdk_nag
 from aws_cdk import Aws, Stack, Tags
 from aws_cdk import aws_iam as iam
+from aws_cdk import aws_ssm as ssm
 from constructs import Construct
 
 from infra import config, constants
+
+# The login user of the workbench images. A product with another user gets a clear failure from the key document.
+WORKBENCH_LOGIN_USER = "ubuntu"
+SSH_PUBLIC_KEY_PATTERN = (
+    "^(ssh-ed25519|ssh-rsa|ecdsa-sha2-nistp256|ecdsa-sha2-nistp384|ecdsa-sha2-nistp521) [A-Za-z0-9+/]+={0,2}$"
+)
+
+
+def _ssh_public_key_document_content() -> dict:
+    # The script is fixed here and the key is its only input. SSM checks the key against the pattern before the shell
+    # sees it, so it carries nothing but the key type, one space and base64; the script checks the type again and
+    # hands the key to scripts/ssh_public_key.sh as an argument, run as the login user.
+    script = (pathlib.Path(__file__).parent / "scripts" / "ssh_public_key.sh").read_text().strip().split("\n")
+    return {
+        "schemaVersion": "2.2",
+        "description": "Lets an SSH public key log in as the workbench's login user for five minutes.",
+        "parameters": {
+            "publicKey": {
+                "type": "String",
+                "description": "The key as <type> <base64>, without a comment.",
+                "allowedPattern": SSH_PUBLIC_KEY_PATTERN,
+            }
+        },
+        "mainSteps": [
+            {
+                "precondition": {"StringEquals": ["platformType", "Linux"]},
+                "action": "aws:runShellScript",
+                "name": "addKey",
+                "inputs": {
+                    "timeoutSeconds": "30",
+                    "runCommand": [
+                        "set -eu",
+                        "key='{{ publicKey }}'",
+                        'case "$key" in ssh-ed25519\\ *|ssh-rsa\\ *|ecdsa-sha2-nistp256\\ *|ecdsa-sha2-nistp384\\ *'
+                        "|ecdsa-sha2-nistp521\\ *) ;; *) echo 'not an SSH public key' >&2; exit 1 ;; esac",
+                        f"id {WORKBENCH_LOGIN_USER} >/dev/null",
+                        f"exec runuser -u {WORKBENCH_LOGIN_USER} -- sh -s -- \"$key\" <<'SSH_KEY_PUSH'",
+                        *script,
+                        "SSH_KEY_PUSH",
+                    ],
+                },
+            }
+        ],
+    }
 
 
 def _top_level_parameter_namespace(parameter_name: str) -> str:
@@ -824,7 +871,45 @@ class ProductPublishingEnablementAppStack(Stack):
                         "StringEquals": {"aws:ResourceTag/vew:provisionedProduct:ownerId": "${aws:PrincipalTag/UserId}"}
                     },
                 ),
+                iam.PolicyStatement(
+                    effect=iam.Effect.ALLOW,
+                    actions=["ssm:StartSession"],
+                    resources=["*"],
+                    conditions={
+                        "StringEquals": {"ssm:resourceTag/vew:provisionedProduct:ownerId": "${aws:PrincipalTag/UserId}"}
+                    },
+                ),
+                # A session also needs the document it runs, which carries no owner tag: the default shell, or SSH
+                # and port forwarding to the instance itself. AWS-owned documents have no account in their ARN.
+                iam.PolicyStatement(
+                    effect=iam.Effect.ALLOW,
+                    actions=["ssm:StartSession"],
+                    resources=[
+                        f"arn:{Aws.PARTITION}:ssm:*:{Aws.ACCOUNT_ID}:document/SSM-SessionManagerRunShell",
+                        f"arn:{Aws.PARTITION}:ssm:*::document/AWS-StartSSHSession",
+                        f"arn:{Aws.PARTITION}:ssm:*::document/AWS-StartPortForwardingSession",
+                    ],
+                ),
+                # Session Manager names a session after the role session name, which is the user ID.
+                iam.PolicyStatement(
+                    effect=iam.Effect.ALLOW,
+                    actions=["ssm:TerminateSession", "ssm:ResumeSession", "ssmmessages:OpenDataChannel"],
+                    resources=[f"arn:{Aws.PARTITION}:ssm:*:*:session/${{aws:PrincipalTag/UserId}}-*"],
+                ),
             ],
+        )
+
+        # The one command Session Manager credentials may send to their instance: add the caller's SSH public key for
+        # five minutes, so an SSH client carried over AWS-StartSSHSession can log in with its own key. The role can
+        # already send this account's documents to the caller's own workbenches.
+        ssm.CfnDocument(
+            self,
+            "SshPublicKeyDocument",
+            name=constants.SSH_PUBLIC_KEY_DOCUMENT_NAME,
+            document_type="Command",
+            document_format="JSON",
+            update_method="NewVersion",
+            content=_ssh_public_key_document_content(),
         )
 
         cdk_nag.NagSuppressions.add_stack_suppressions(
